@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL_WITH_SCHEMA")
+}
+
+model Office {
+  id        String   @id @db.VarChar(100)
+  name      String   @db.VarChar(255)
+  phone     String?  @db.VarChar(20)
+  address   String?  @db.Text
+  latitude  Float?
+  longitude Float?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users     User[]
+
+  @@map("offices")
+}
+
+model Role {
+  id          String   @id @db.VarChar(100)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  permissions Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@map("roles")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  username  String   @unique @db.VarChar(200)
+  email     String   @unique @db.VarChar(200)
+  name      String   @db.VarChar(200)
+  password  String   @db.VarChar(255)
+  phone     String?  @db.VarChar(20)
+  address   String?  @db.Text
+  isActive  Boolean  @default(true)
+  roleId    String?  @db.VarChar(100)
+  officeId  String?  @db.VarChar(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  role    Role?    @relation(fields: [roleId], references: [id])
+  office  Office?  @relation(fields: [officeId], references: [id])
+  teacher Teacher?
+  student Student?
+
+  @@map("users")
+}
+
+model Place {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(255)
+  capacity      Int?     @default(0)
+  address       String?  @db.Text
+  type          String?  @db.VarChar(100)
+  facility      Json?
+  otherFacility String?  @db.Text
+  isActive      Boolean  @default(true)
+  picture       String?  @db.VarChar(255)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("places")
+}
+
+model Teacher {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @db.Uuid
+  gender          String   @db.VarChar(20)
+  phone           String?  @db.VarChar(20)
+  bithPlace       String?  @db.VarChar(100)
+  bithDate        DateTime
+  address         String?  @db.Text
+  identityNumber  String   @db.VarChar(100)
+  identityPicture String?  @db.VarChar(255)
+  selfiePicture   String?  @db.VarChar(255)
+  lastEducation   String?  @db.VarChar(100)
+  university      String?  @db.VarChar(100)
+  faculty         String?  @db.VarChar(100)
+  experienceType  String?  @db.VarChar(100)
+  currentJob      String?  @db.VarChar(100)
+  cvDocument      String?  @db.VarChar(255)
+
+  user                 User                  @relation(fields: [userId], references: [id])
+  courses              Course[]
+  teacherCertificates  TeacherCertificate[]
+  teacherInstitutions  TeacherInstitution[]
+  teacherOrganizations TeacherOrganization[]
+
+  @@map("teachers")
+}
+
+model TeacherInstitution {
+  id             String   @id @default(uuid()) @db.Uuid
+  teacherId      String   @db.Uuid
+  role           String?  @db.VarChar(100)
+  companyName    String?  @db.VarChar(100)
+  companyAddress String?  @db.Text
+  companyPhone   String?  @db.VarChar(20)
+  companyEmail   String?  @db.VarChar(200)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+
+  @@map("teacher_institutions")
+}
+
+model TeacherOrganization {
+  id                    String   @id @default(uuid()) @db.Uuid
+  teacherId             String   @db.Uuid
+  nib                   String?  @db.VarChar(100)
+  directorName          String?  @db.VarChar(100)
+  companyName           String?  @db.VarChar(100)
+  companyAddress        String?  @db.Text
+  companyPhone          String?  @db.VarChar(20)
+  certificateFile       String?  @db.VarChar(255)
+  taxNumber             String?  @db.VarChar(100)
+  proofOfTaxPaymentFile String?  @db.VarChar(255)
+  trainingField         String?  @db.VarChar(100)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+
+  @@map("teacher_organizations")
+}
+
+model TeacherCertificate {
+  id              String    @id @default(uuid()) @db.Uuid
+  teacherId       String    @db.Uuid
+  subject         String    @db.VarChar(100)
+  name            String    @db.VarChar(255)
+  description     String?   @db.Text
+  publisher       String?   @db.VarChar(100)
+  expiredDate     DateTime?
+  certificateFile String?   @db.VarChar(255)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+
+  @@map("teacher_certificates")
+}
+
+model Student {
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @unique @db.Uuid
+  user           User            @relation(fields: [userId], references: [id])
+  courseStudents CourseStudent[]
+
+  @@map("students")
+}
+
+model CourseCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @db.VarChar(255)
+  description String?  @db.Text
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses Course[]
+
+  @@map("course_categories")
+}
+
+model CourseStatus {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(255)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  courses   Course[]
+
+  @@map("course_statuses")
+}
+
+model Course {
+  id                  String   @id @default(uuid()) @db.Uuid
+  courseCategoryId    String   @db.Uuid
+  teacherId           String   @db.Uuid
+  placeId             String   @db.Uuid
+  courseStatusId      String   @db.Uuid
+  name                String   @db.VarChar(255)
+  description         String?  @db.Text
+  type                String?  @db.VarChar(100)
+  studentRequirement  String?  @db.Text
+  schedule            DateTime
+  stateMentLetterFile String?  @db.VarChar(255)
+  isActive            Boolean  @default(true)
+  rating              Float?   @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  courseStatus   CourseStatus    @relation(fields: [courseStatusId], references: [id])
+  courseCategory CourseCategory  @relation(fields: [courseCategoryId], references: [id])
+  teacher        Teacher         @relation(fields: [teacherId], references: [id])
+  courseStudents CourseStudent[]
+  documentations Documentation[]
+
+  @@map("courses")
+}
+
+model CourseStudent {
+  id        String   @id @default(uuid()) @db.Uuid
+  courseId  String   @db.Uuid
+  studentId String   @db.Uuid
+  status    String?  @db.VarChar(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course  Course  @relation(fields: [courseId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+
+  @@map("course_students")
+}
+
+model Documentation {
+  id        String   @id @default(uuid()) @db.Uuid
+  courseId  String   @db.Uuid
+  mediaFile String   @db.VarChar(255)
+  material  String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@map("documentations")
+}
