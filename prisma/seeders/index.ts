@@ -42,6 +42,10 @@ const roleSeeder = async (tx) => {
           module: 'zones',
           permissions: ['create', 'read', 'update', 'delete'],
         },
+        {
+          module: 'places',
+          permissions: ['create', 'read', 'update', 'delete'],
+        },
       ],
     },
   ];
