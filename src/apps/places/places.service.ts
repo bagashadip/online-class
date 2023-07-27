@@ -1,0 +1,69 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { CreatePlaceDto } from './dto/create-place.dto';
+import { UpdatePlaceDto } from './dto/update-place.dto';
+import { PrismaService } from '@/utils/prisma/prisma.service';
+import { DataTableService } from '@/utils/DataTable/DataTable.service';
+import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
+
+@Injectable()
+export class PlacesService {
+  constructor(
+    private prisma: PrismaService,
+    private dataTable: DataTableService
+  ) {}
+
+  async create(createPlaceDto: CreatePlaceDto) {
+    return this.prisma.place.create({
+      data: {
+        ...createPlaceDto
+      }
+    });
+  }
+
+  findAll(params?: DataTableDto) {
+    this.dataTable.fromQuery(
+      `
+      SELECT p."id", p."name", p."capacity", p."address", p."type", p."facility", p."otherFacility", p."isActive", p."picture", p."createdAt" FROM places p`,
+      {
+        orderableColumn: ['id', 'name', 'capacity', 'address', 'type', 'facility', 'otherFacility', 'isActive', 'picture', 'createdAt'],
+        searchableColumn: ['id', 'name', 'capacity', 'address', 'type', 'facility', 'otherFacility', 'isActive', 'picture']
+      },
+      {
+        ...params
+      }
+    );
+
+    return this.dataTable.execute();
+  }
+
+  async findOne(id: string) {
+    const place = await this.prisma.place.findUnique({ where: { id }});
+    if (!place) {
+      throw new BadRequestException('Place not found');
+    }
+    return place;
+  }
+
+  async update(id: string, updatePlaceDto: UpdatePlaceDto) {
+    return this.prisma.place.update({
+      where: {
+        id,
+      },
+      data: {
+        ...updatePlaceDto
+      }
+    });
+  }
+
+  async remove(id: string) {
+    const place = await this.prisma.place.findUnique({ where: { id } });
+    if (!place) {
+      throw new BadRequestException('Place not found');
+    }
+    return this.prisma.place.delete({
+      where: {
+        id,
+      },
+    });
+  }
+}

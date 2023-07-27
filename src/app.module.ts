@@ -10,6 +10,7 @@ import { AuthModule } from '@apps/auth/auth.module';
 import { CaslModule } from '@utils/casl/casl.module';
 import { MeModule } from '@apps/me/me.module';
 import { DataTableModule } from './utils/DataTable/DataTable.module';
+import { PlacesModule } from './apps/places/places.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { DataTableModule } from './utils/DataTable/DataTable.module';
     AuthModule,
     CaslModule,
     MeModule,
+    PlacesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
