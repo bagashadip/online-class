@@ -1,0 +1,19 @@
+stages:
+  - build
+
+build:
+  stage: build
+  image: 
+    name: "gcr.io/kaniko-project/executor:v1.12.1-debug"
+    entrypoint: [""]
+  tags:
+    - kelas-bersama
+  script:
+    - /kaniko/executor
+        --context "${CI_PROJECT_DIR}"
+        --dockerfile "${CI_PROJECT_DIR}/Dockerfile.prod"
+        --build-arg "REGISTRY_PREFIX=${REGISTRY_PREFIX}"
+        --build-arg "CI_SERVER_HOST=${CI_SERVER_HOST}"
+        --build-arg "CI_PROJECT_NAMESPACE_ID=${CI_PROJECT_NAMESPACE_ID}"
+        --build-arg "DEPLOYER_TOKEN=${DEPLOYER_TOKEN}"
+        --destination "${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_NAME}"
