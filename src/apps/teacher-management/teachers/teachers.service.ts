@@ -67,6 +67,14 @@ export class TeachersService {
   }
 
   async create(createTeacherDto: CreateTeacherDto) {
+    const userIsExists = await this.prisma.teacher.findUnique({
+      where: { userId: createTeacherDto.userId }
+    });
+
+    if (userIsExists) {
+      throw new BadRequestException('User already exists');
+    }
+    
     if (createTeacherDto.userId) {
       const user = await this.prisma.user.findFirst({
         where: { id: createTeacherDto.userId }
