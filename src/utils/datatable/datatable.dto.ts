@@ -5,7 +5,7 @@ import {
   DataTableOrderType,
   DataTableFilterParams,
   DataTableFilterDateBetween,
-} from './DataTable.service';
+} from './datatable.service';
 
 export class DataTableDto implements DataTableParams {
   @ApiProperty()

@@ -9,7 +9,7 @@ import { UsersModule } from '@apps/user-management/users/users.module';
 import { AuthModule } from '@apps/auth/auth.module';
 import { CaslModule } from '@utils/casl/casl.module';
 import { MeModule } from '@apps/me/me.module';
-import { DataTableModule } from './utils/DataTable/DataTable.module';
+import { DataTableModule } from './utils/datatable/datatable.module';
 import { PlacesModule } from './apps/places/places.module';
 
 @Module({
