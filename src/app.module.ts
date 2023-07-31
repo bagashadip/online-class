@@ -12,6 +12,7 @@ import { MeModule } from '@apps/me/me.module';
 import { DataTableModule } from './utils/DataTable/DataTable.module';
 import { PlacesModule } from './apps/places/places.module';
 import { TeachersModule } from './apps/teacher-management/teachers/teachers.module';
+import { TeacherInstitutionsModule } from './apps/teacher-management/teacher-institutions/teacher-institutions.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { TeachersModule } from './apps/teacher-management/teachers/teachers.modu
     MeModule,
     PlacesModule,
     TeachersModule,
+    TeacherInstitutionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

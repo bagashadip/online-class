@@ -95,6 +95,11 @@ export class TeachersService {
   }
 
   async update(id: string, updateTeacherDto: UpdateTeacherDto) {
+    const teacher = await this.prisma.teacher.findUnique({ where: { id }});
+    if (!teacher) {
+      throw new BadRequestException('Teacher not found');
+    }
+    
     return this.prisma.teacher.update({
       where: {
         id,
