@@ -11,6 +11,7 @@ import { CaslModule } from '@utils/casl/casl.module';
 import { MeModule } from '@apps/me/me.module';
 import { DataTableModule } from './utils/DataTable/DataTable.module';
 import { PlacesModule } from './apps/places/places.module';
+import { TeachersModule } from './apps/teachers/teachers.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { PlacesModule } from './apps/places/places.module';
     CaslModule,
     MeModule,
     PlacesModule,
+    TeachersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

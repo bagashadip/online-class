@@ -66,8 +66,8 @@ CREATE TABLE "teachers" (
     "userId" UUID NOT NULL,
     "gender" VARCHAR(20) NOT NULL,
     "phone" VARCHAR(20),
-    "bithPlace" VARCHAR(100),
-    "bithDate" TIMESTAMP(3) NOT NULL,
+    "birthPlace" VARCHAR(100),
+    "birthDate" VARCHAR(20) NOT NULL,
     "address" TEXT,
     "identityNumber" VARCHAR(100) NOT NULL,
     "identityPicture" VARCHAR(255),
@@ -78,6 +78,8 @@ CREATE TABLE "teachers" (
     "experienceType" VARCHAR(100),
     "currentJob" VARCHAR(100),
     "cvDocument" VARCHAR(255),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "teachers_pkey" PRIMARY KEY ("id")
 );
