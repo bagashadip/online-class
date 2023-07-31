@@ -1,13 +1,12 @@
 ARG REGISTRY_PREFIX=docker.io/library
 FROM $REGISTRY_PREFIX/node:18.16.1-alpine as builder
 
-ENV NODE_ENV=production
-
 WORKDIR /app
 
 COPY package*.json ./
 RUN npm install
 
+ENV NODE_ENV=production
 COPY . .
 RUN npm run build
 
