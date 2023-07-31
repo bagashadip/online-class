@@ -6,7 +6,7 @@ import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPat
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
 import { PlaceEntity } from './entities/place.entity';
-import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
 @Controller('places')
 @ApiTags('Places')
