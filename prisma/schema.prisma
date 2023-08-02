@@ -77,8 +77,8 @@ model Teacher {
   userId          String   @unique @db.Uuid
   gender          String   @db.VarChar(20)
   phone           String?  @db.VarChar(20)
-  bithPlace       String?  @db.VarChar(100)
-  bithDate        DateTime
+  birthPlace      String?  @db.VarChar(100)
+  birthDate       String?  @db.VarChar(20)
   address         String?  @db.Text
   identityNumber  String   @db.VarChar(100)
   identityPicture String?  @db.VarChar(255)
@@ -89,6 +89,8 @@ model Teacher {
   experienceType  String?  @db.VarChar(100)
   currentJob      String?  @db.VarChar(100)
   cvDocument      String?  @db.VarChar(255)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   user                 User                  @relation(fields: [userId], references: [id])
   courses              Course[]
