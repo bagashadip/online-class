@@ -14,6 +14,7 @@ import { PlacesModule } from './apps/places/places.module';
 import { TeachersModule } from './apps/teacher-management/teachers/teachers.module';
 import { TeacherInstitutionsModule } from './apps/teacher-management/teacher-institutions/teacher-institutions.module';
 import { TeacherCertificatesModule } from './apps/teacher-management/teacher-certificates/teacher-certificates.module';
+import { TeacherOrganizationsModule } from './apps/teacher-management/teacher-organizations/teacher-organizations.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { TeacherCertificatesModule } from './apps/teacher-management/teacher-cer
     TeachersModule,
     TeacherInstitutionsModule,
     TeacherCertificatesModule,
+    TeacherOrganizationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

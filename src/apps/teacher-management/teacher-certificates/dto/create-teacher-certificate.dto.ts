@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsDateString, IsISO8601, IsNotEmpty } from "class-validator";
+import { IsISO8601, IsNotEmpty } from "class-validator";
 
 export class CreateTeacherCertificateDto {
     @ApiProperty()
