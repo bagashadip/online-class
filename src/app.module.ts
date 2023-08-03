@@ -13,6 +13,7 @@ import { DataTableModule } from './utils/DataTable/DataTable.module';
 import { PlacesModule } from './apps/places/places.module';
 import { TeachersModule } from './apps/teacher-management/teachers/teachers.module';
 import { TeacherInstitutionsModule } from './apps/teacher-management/teacher-institutions/teacher-institutions.module';
+import { TeacherCertificatesModule } from './apps/teacher-management/teacher-certificates/teacher-certificates.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { TeacherInstitutionsModule } from './apps/teacher-management/teacher-ins
     PlacesModule,
     TeachersModule,
     TeacherInstitutionsModule,
+    TeacherCertificatesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

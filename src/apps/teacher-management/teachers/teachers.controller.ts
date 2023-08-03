@@ -43,16 +43,25 @@ export class TeachersController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'user-management:teachers'])
+  @ApiCreatedResponse({ type: TeacherEntity })
   findOne(@Param('id') id: string) {
     return this.teachersService.findOne(id);
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.UPDATE, 'user-management:teachers'])
+  @ApiCreatedResponse({ type: TeacherEntity })
   update(@Param('id') id: string, @Body() updateTeacherDto: UpdateTeacherDto) {
     return this.teachersService.update(id, updateTeacherDto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.DELETE, 'user-management:teachers'])
+  @ApiCreatedResponse({ type: TeacherEntity })
   remove(@Param('id') id: string) {
     return this.teachersService.remove(id);
   }
