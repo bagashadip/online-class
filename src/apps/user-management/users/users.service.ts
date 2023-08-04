@@ -4,8 +4,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 import * as bcrypt from 'bcrypt';
-import { DataTableService } from '@utils/DataTable/DataTable.service';
-import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
+import { DataTableService } from '@utils/datatable/datatable.service';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
 @Injectable()
 export class UsersService {

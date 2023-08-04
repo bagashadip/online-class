@@ -2,8 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@utils/prisma/prisma.service';
 import { CreateOfficeDto } from './dto/create-office.dto';
 import { UpdateOfficeDto } from './dto/update-office.dto';
-import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
-import { DataTableService } from '@/utils/DataTable/DataTable.service';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { DataTableService } from '@/utils/datatable/datatable.service';
 
 @Injectable()
 export class OfficesService {

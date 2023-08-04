@@ -2,8 +2,8 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@utils/prisma/prisma.service';
 import { CreateRoleDto } from './dto/create-role.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
-import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
-import { DataTableService } from '@/utils/DataTable/DataTable.service';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { DataTableService } from '@/utils/datatable/datatable.service';
 
 @Injectable()
 export class RolesService {

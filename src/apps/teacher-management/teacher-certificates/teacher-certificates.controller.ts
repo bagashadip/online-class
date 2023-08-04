@@ -6,7 +6,7 @@ import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPat
 import { JwtAuthGuard } from '@/apps/auth/guards/jwt-auth.guard';
 import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
 import { TeacherCertificateEntity } from './entities/teacher-certificate.entity';
-import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
 @Controller('teacher-certificates')
 @ApiTags('Teacher-Certificates')
