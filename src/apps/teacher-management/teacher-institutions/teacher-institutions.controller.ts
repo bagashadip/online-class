@@ -43,16 +43,22 @@ export class TeacherInstitutionsController {
   }
 
   @Get(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'user-management:teacher-institutions'])
   findOne(@Param('id') id: string) {
     return this.teacherInstitutionsService.findOne(id);
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.UPDATE, 'user-management:teacher-institutions'])
   update(@Param('id') id: string, @Body() updateTeacherInstitutionDto: UpdateTeacherInstitutionDto) {
     return this.teacherInstitutionsService.update(id, updateTeacherInstitutionDto);
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.DELETE, 'user-management:teacher-institutions'])
   remove(@Param('id') id: string) {
     return this.teacherInstitutionsService.remove(id);
   }
