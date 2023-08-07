@@ -6,7 +6,7 @@ import { ApiBearerAuth, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/sw
 import { JwtAuthGuard } from '@/apps/auth/guards/jwt-auth.guard';
 import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
 import { TeacherOrganizationEntity } from './entities/teacher-organization.entity';
-import { DataTableDto } from '@/utils/DataTable/DataTable.dto';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
 @Controller('teacher-organizations')
 @ApiTags('Teacher-Organizations')

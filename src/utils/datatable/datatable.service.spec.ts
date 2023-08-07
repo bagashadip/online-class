@@ -1,4 +1,4 @@
-import { DataTableService } from './DataTable.service';
+import { DataTableService } from './datatable.service';
 
 describe('DataTableService', () => {
   let service: DataTableService;
