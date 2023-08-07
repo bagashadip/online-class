@@ -4,7 +4,7 @@ import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 // Role seeders
-const roleSeeder = async (tx) => {
+const roleSeeder = async (tx: PrismaClient) => {
   const listOfPermissions = [
     {
       application: 'dashboard',
@@ -69,7 +69,7 @@ const roleSeeder = async (tx) => {
 };
 
 // Zone seeders
-const officeSeeder = async (tx) => {
+const officeSeeder = async (tx: PrismaClient) => {
   await tx.office.createMany({
     data: [
       {
@@ -83,7 +83,7 @@ const officeSeeder = async (tx) => {
   });
 };
 
-const userSeeder = async (tx) => {
+const userSeeder = async (tx: PrismaClient) => {
   const password = await bcrypt.hash('admin', 10);
   await tx.user.createMany({
     data: [
@@ -100,7 +100,7 @@ const userSeeder = async (tx) => {
 };
 
 async function main() {
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: PrismaClient) => {
     await roleSeeder(tx);
     await officeSeeder(tx);
     await userSeeder(tx);
