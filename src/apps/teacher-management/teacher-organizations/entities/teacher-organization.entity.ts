@@ -31,6 +31,9 @@ export class TeacherOrganizationEntity implements TeacherOrganization {
 
     @ApiProperty()
     proofOfTaxPaymentFile: string | null;
+    
+    @ApiProperty()
+    companyDeed: string | null;
 
     @ApiProperty()
     trainingField: string | null;

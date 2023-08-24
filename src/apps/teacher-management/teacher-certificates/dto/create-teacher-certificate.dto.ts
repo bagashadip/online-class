@@ -1,9 +1,8 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsISO8601, IsNotEmpty } from "class-validator";
+import { IsISO8601, IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreateTeacherCertificateDto {
     @ApiProperty()
-    @IsNotEmpty({ message: 'Teacher ID is required' })
     teacherId: string;
 
     @ApiProperty()
@@ -15,6 +14,7 @@ export class CreateTeacherCertificateDto {
     name: string;
 
     @ApiProperty()
+    @IsOptional()
     description: string | null;
 
     @ApiProperty()
@@ -22,9 +22,11 @@ export class CreateTeacherCertificateDto {
     publisher: string;
 
     @ApiProperty()
+    @IsOptional()
     @IsISO8601({ strict: true })
     expiredDate: Date | null;
 
     @ApiProperty()
+    @IsOptional()
     certificateFile: string | null;
 }

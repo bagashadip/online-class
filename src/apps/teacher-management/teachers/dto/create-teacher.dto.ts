@@ -1,14 +1,14 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsDateString, IsNotEmpty, IsOptional } from "class-validator";
+import { IsDateString, IsIn, IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreateTeacherDto {
     @ApiProperty()
-    @IsNotEmpty({ message: 'User ID is required' })
     userId: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Gender is required' })
-    gender: string;
+    @IsIn(['M', 'F'], { message: 'Gender must be either "M" or "F"' })
+    @IsOptional()
+    gender: string | null;
 
     @ApiProperty()
     @IsOptional()
@@ -39,26 +39,26 @@ export class CreateTeacherDto {
     selfiePicture: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Education is required' })
-    lastEducation: string;
+    @IsOptional()
+    lastEducation: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'University is required' })
-    university: string;
+    @IsOptional()
+    university: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Faculty is required' })
-    faculty: string;
+    @IsOptional()
+    faculty: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Experience is required' })
-    experienceType: string;
+    @IsOptional()
+    experienceType: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Current job is required' })
-    currentJob: string;
+    @IsOptional()
+    currentJob: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'CV Document is required' })
-    cvDocument: string;
+    @IsOptional()
+    cvDocument: string | null;
 }

@@ -30,6 +30,7 @@ export class TeacherOrganizationsService {
           'certificateFile',
           'taxNumber',
           'proofOfTaxPaymentFile',
+          'companyDeed',
           'trainingField'
         ],
         searchableColumn: [

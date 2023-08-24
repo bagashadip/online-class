@@ -1,14 +1,19 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { AuthLoginDto } from './dto/auth-login.dto';
 import { UsersService } from '@apps/user-management/users/users.service';
+import { TeachersService } from '../teacher-management/teachers/teachers.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
+import { PrismaService } from '@utils/prisma/prisma.service';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
+    private prisma: PrismaService,
   ) {}
 
   async validateUser(usernameOrEmail: string, pass: string): Promise<any> {
@@ -20,6 +25,118 @@ export class AuthService {
       throw new BadRequestException('Invalid username or password');
     }
     return null;
+  }
+
+  async registerTeacher(authRegisterTeacherDto: AuthRegisterTeacherDto) {
+    try {
+
+      const registerType = authRegisterTeacherDto.register_type;
+      delete authRegisterTeacherDto.register_type;
+
+      // return authRegisterTeacherDto;
+      const usernameIsExists = await this.usersService.findByUsernameOrEmail(
+        authRegisterTeacherDto.username
+      );
+
+      if (usernameIsExists) {
+        return new BadRequestException('Username already exist');
+      }
+
+      const emailIsExists = await this.usersService.findByUsernameOrEmail(
+        authRegisterTeacherDto.email
+      );
+
+      if (emailIsExists) {
+        return new BadRequestException('Email already exist');
+      }
+
+      // Has password
+      authRegisterTeacherDto.password = await bcrypt.hash(authRegisterTeacherDto.password, 10);
+
+      // check role exists
+      if (authRegisterTeacherDto.roleId) {
+        const role = await this.prisma.role.findFirst({
+          where: { id: authRegisterTeacherDto.roleId }
+        })
+
+        if (!role) {
+          throw new BadRequestException('Role not found');
+        }
+      }
+
+      // check office exists
+      if (authRegisterTeacherDto.officeId) {
+        const office = await this.prisma.office.findUnique({
+          where: { id: authRegisterTeacherDto.officeId }
+        });
+
+        if (!office) {
+          throw new BadRequestException('Office not found');
+        }
+      }
+
+      if (registerType === 'organisasi') {
+        if (!authRegisterTeacherDto.organization) {
+          throw new BadRequestException('Organization data is required');
+        }
+      }
+
+      const { 
+        teacher, 
+        organization, 
+        institution, 
+        certificate, 
+        ...userData 
+      } = authRegisterTeacherDto; 
+
+      const user = await this.prisma.user.create({
+        data: {
+          ...userData
+        }
+      });
+
+      teacher.userId = user.id;
+      const createTeacher = await this.prisma.teacher.create({
+        data: teacher
+      });
+
+      if (registerType === 'organisasi') {
+        organization.teacherId = createTeacher.id;
+        const teacherOrganization = await this.prisma.teacherOrganization.create({
+          data: organization
+        });
+
+        return {
+          status: true,
+          message: 'Teacher with type organization has been created'
+        }
+      }
+
+      if (registerType === 'individu') {
+        if (institution) {
+          institution.teacherId = createTeacher.id;
+          const teacherInstitution = await this.prisma.teacherInstitution.create({
+            data: institution
+          });
+        }
+
+        if (certificate) {
+          certificate.teacherId = createTeacher.id;
+          const teacherCertificate = await this.prisma.teacherCertificate.create({
+            data: certificate
+          });
+        }
+
+        return {
+          status: true,
+          message: 'Teacher with type individu has been created'
+        }
+        
+      }
+
+    } catch (err) {
+        return new BadRequestException(err);
+    }
   }
 
   async login(authLoginDto: AuthLoginDto) {

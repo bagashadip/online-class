@@ -12,7 +12,10 @@ export class TeacherInstitutionEntity implements TeacherInstitution {
     role: string;
 
     @ApiProperty()
-    companyName: string;
+    institutionName: string;
+
+    @ApiProperty()
+    companyField: string;
 
     @ApiProperty()
     companyAddress: string | null;

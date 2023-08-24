@@ -19,9 +19,11 @@ import { AuthLoginDto } from './dto/auth-login.dto';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiCreatedResponse, ApiTags } from '@nestjs/swagger';
 import { AuthRefreshDto } from './dto/auth-refresh.dto';
 import { UsersService } from '../user-management/users/users.service';
+import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
+import { UserEntity } from '../user-management/users/entities/user.entity';
 
 @Controller('auth')
 @ApiTags('Auth')
@@ -43,6 +45,13 @@ export class AuthController {
     const authData = await this.authService.login(authLoginDto);
 
     return res.status(200).json(authData);
+  }
+
+  // @UseGuards(LocalAuthGuard)
+  @Post('register-teacher')
+  @ApiCreatedResponse({ type: UserEntity })
+  create(@Body() registerTeacherDto: AuthRegisterTeacherDto) {
+    return this.authService.registerTeacher(registerTeacherDto);
   }
 
   @Post('refresh')

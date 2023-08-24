@@ -3,7 +3,6 @@ import { IsEmail, IsNotEmpty } from "class-validator";
 
 export class CreateTeacherInstitutionDto {
     @ApiProperty()
-    @IsNotEmpty({ message: 'Teacher ID is required' })
     teacherId: string;
 
     @ApiProperty()
@@ -11,8 +10,8 @@ export class CreateTeacherInstitutionDto {
     role: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Company name is required' })
-    companyName: string;
+    @IsNotEmpty({ message: 'Institution name is required' })
+    institutionName: string;
 
     @ApiProperty()
     companyAddress: string | null;

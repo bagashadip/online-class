@@ -3,8 +3,7 @@ import { IsNotEmpty } from "class-validator";
 
 export class CreateTeacherOrganizationDto {
     @ApiProperty()
-    @IsNotEmpty({ message: 'Teacher ID is required' })
-    teacherId: string;
+    teacherId: string | null;
 
     @ApiProperty()
     @IsNotEmpty({ message: 'NIB is required' })
@@ -32,6 +31,9 @@ export class CreateTeacherOrganizationDto {
 
     @ApiProperty()
     proofOfTaxPaymentFile: string | null;
+
+    @ApiProperty()
+    companyDeed: string | null;
 
     @ApiProperty()
     trainingField: string | null;

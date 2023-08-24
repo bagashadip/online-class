@@ -102,15 +102,16 @@ model Teacher {
 }
 
 model TeacherInstitution {
-  id             String   @id @default(uuid()) @db.Uuid
-  teacherId      String   @db.Uuid
-  role           String?  @db.VarChar(100)
-  companyName    String?  @db.VarChar(100)
-  companyAddress String?  @db.Text
-  companyPhone   String?  @db.VarChar(20)
-  companyEmail   String?  @db.VarChar(200)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id                String   @id @default(uuid()) @db.Uuid
+  teacherId         String   @db.Uuid
+  role              String?  @db.VarChar(100)
+  institutionName   String?  @db.VarChar(200)
+  companyField      String?  @db.VarChar(200)
+  companyAddress    String?  @db.Text
+  companyPhone      String?  @db.VarChar(20)
+  companyEmail      String?  @db.VarChar(200)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   teacher Teacher @relation(fields: [teacherId], references: [id])
 
@@ -128,6 +129,7 @@ model TeacherOrganization {
   certificateFile       String?  @db.VarChar(255)
   taxNumber             String?  @db.VarChar(100)
   proofOfTaxPaymentFile String?  @db.VarChar(255)
+  companyDeed           String?  @db.VarChar(255)
   trainingField         String?  @db.VarChar(100)
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
