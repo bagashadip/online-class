@@ -7,6 +7,7 @@ import * as bcrypt from 'bcrypt';
 import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
 import { PrismaService } from '@utils/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
 
 @Injectable()
 export class AuthService {
@@ -136,6 +137,67 @@ export class AuthService {
 
     } catch (err) {
         return new BadRequestException(err);
+    }
+  }
+
+  async registerStudent(authRegisterStudentDto: AuthRegisterStudentDto) {
+    const usernameIsExists = await this.usersService.findByUsernameOrEmail(
+      authRegisterStudentDto.username
+    );
+
+    if (usernameIsExists) {
+      return new BadRequestException('Username already exist');
+    }
+
+    const emailIsExists = await this.usersService.findByUsernameOrEmail(
+      authRegisterStudentDto.email
+    );
+
+    if (emailIsExists) {
+      return new BadRequestException('Email already exist');
+    }
+
+    // Has password
+    authRegisterStudentDto.password = await bcrypt.hash(authRegisterStudentDto.password, 10);
+
+    // check role exists
+    if (authRegisterStudentDto.roleId) {
+      const role = await this.prisma.role.findFirst({
+        where: { id: authRegisterStudentDto.roleId }
+      })
+
+      if (!role) {
+        throw new BadRequestException('Role not found');
+      }
+    }
+
+    // check office exists
+    if (authRegisterStudentDto.officeId) {
+      const office = await this.prisma.office.findUnique({
+        where: { id: authRegisterStudentDto.officeId }
+      });
+
+      if (!office) {
+        throw new BadRequestException('Office not found');
+      }
+    }
+
+    const { student, ...userData } = authRegisterStudentDto;
+
+    const user = await this.prisma.user.create({
+      data: {
+        ...userData
+      }
+    });
+
+    student.userId = user.id;
+    const createStudent = await this.prisma.student.create({
+      data: student
+    });
+
+    return {
+      status: true,
+      message: 'Student has been created'
     }
   }
 

@@ -140,6 +140,8 @@ CREATE TABLE "teacher_certificates" (
 CREATE TABLE "students" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
+    "identityNumber" VARCHAR(100) NOT NULL,
+    "birthDate" VARCHAR(20) NOT NULL,
 
     CONSTRAINT "students_pkey" PRIMARY KEY ("id")
 );

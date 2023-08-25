@@ -24,6 +24,7 @@ import { AuthRefreshDto } from './dto/auth-refresh.dto';
 import { UsersService } from '../user-management/users/users.service';
 import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
 import { UserEntity } from '../user-management/users/entities/user.entity';
+import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
 
 @Controller('auth')
 @ApiTags('Auth')
@@ -47,11 +48,16 @@ export class AuthController {
     return res.status(200).json(authData);
   }
 
-  // @UseGuards(LocalAuthGuard)
   @Post('register-teacher')
   @ApiCreatedResponse({ type: UserEntity })
-  create(@Body() registerTeacherDto: AuthRegisterTeacherDto) {
+  createTeacher(@Body() registerTeacherDto: AuthRegisterTeacherDto) {
     return this.authService.registerTeacher(registerTeacherDto);
+  }
+
+  @Post('register-student')
+  @ApiCreatedResponse({ type: UserEntity })
+  createStudent(@Body() registerStudentDto: AuthRegisterStudentDto) {
+    return this.authService.registerStudent(registerStudentDto);
   }
 
   @Post('refresh')
