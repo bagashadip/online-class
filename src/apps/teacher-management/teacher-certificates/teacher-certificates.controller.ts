@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { TeacherCertificatesService } from './teacher-certificates.service';
 import { CreateTeacherCertificateDto } from './dto/create-teacher-certificate.dto';
 import { UpdateTeacherCertificateDto } from './dto/update-teacher-certificate.dto';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiExcludeController, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/apps/auth/guards/jwt-auth.guard';
 import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
 import { TeacherCertificateEntity } from './entities/teacher-certificate.entity';
@@ -10,6 +10,7 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
 @Controller('teacher-certificates')
 @ApiTags('Teacher-Certificates')
+@ApiExcludeController()
 @ApiBearerAuth('JWT')
 export class TeacherCertificatesController {
   constructor(private readonly teacherCertificatesService: TeacherCertificatesService) {}

@@ -65,17 +65,6 @@ export class AuthService {
         }
       }
 
-      // check office exists
-      if (authRegisterTeacherDto.officeId) {
-        const office = await this.prisma.office.findUnique({
-          where: { id: authRegisterTeacherDto.officeId }
-        });
-
-        if (!office) {
-          throw new BadRequestException('Office not found');
-        }
-      }
-
       if (registerType === 'organisasi') {
         if (!authRegisterTeacherDto.organization) {
           throw new BadRequestException('Organization data is required');
@@ -168,17 +157,6 @@ export class AuthService {
 
       if (!role) {
         throw new BadRequestException('Role not found');
-      }
-    }
-
-    // check office exists
-    if (authRegisterStudentDto.officeId) {
-      const office = await this.prisma.office.findUnique({
-        where: { id: authRegisterStudentDto.officeId }
-      });
-
-      if (!office) {
-        throw new BadRequestException('Office not found');
       }
     }
 

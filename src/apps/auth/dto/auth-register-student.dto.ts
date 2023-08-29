@@ -41,9 +41,6 @@ export class AuthRegisterStudentDto {
   roleId: string | null;
 
   @ApiProperty()
-  officeId: string | null;
-
-  @ApiProperty()
   @IsObject()
   @IsNotEmpty({ message: 'student is required' })
   @ValidateNested()

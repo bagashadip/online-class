@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } f
 import { TeacherInstitutionsService } from './teacher-institutions.service';
 import { CreateTeacherInstitutionDto } from './dto/create-teacher-institution.dto';
 import { UpdateTeacherInstitutionDto } from './dto/update-teacher-institution.dto';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiExcludeController, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/apps/auth/guards/jwt-auth.guard';
 import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
 import { TeacherInstitutionEntity } from './entities/teacher-institution.entity';
@@ -10,6 +10,7 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
 @Controller('teacher-institutions')
 @ApiTags('Teacher-Institutions')
+@ApiExcludeController()
 @ApiBearerAuth('JWT')
 export class TeacherInstitutionsController {
   constructor(private readonly teacherInstitutionsService: TeacherInstitutionsService) {}

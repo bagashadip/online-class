@@ -2,7 +2,6 @@ import { ApiProperty } from "@nestjs/swagger";
 import { IsNotEmpty } from "class-validator";
 
 export class CreateTeacherOrganizationDto {
-    @ApiProperty()
     teacherId: string | null;
 
     @ApiProperty()

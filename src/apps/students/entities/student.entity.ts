@@ -4,6 +4,7 @@ import { Student } from "@prisma/client";
 export class StudentEntity implements Student {
     @ApiProperty()
     id: string;
+    
     @ApiProperty()
     userId: string;
 
