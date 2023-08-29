@@ -12,9 +12,6 @@ export class RoleEntity implements Role {
   description: string | null;
 
   @ApiProperty()
-  defaultRoute: string | null;
-
-  @ApiProperty()
   permissions: Prisma.JsonValue | null;
 
   @ApiProperty()

@@ -34,7 +34,6 @@ export class MeController {
         role: {
           slug: 'string',
           name: 'string',
-          defaultRoute: 'string',
         },
         zone: {
           code: 'string',
