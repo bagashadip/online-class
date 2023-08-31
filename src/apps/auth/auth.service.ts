@@ -79,6 +79,7 @@ export class AuthService {
         ...userData 
       } = authRegisterTeacherDto; 
 
+      userData.isActive = false;
       const user = await this.prisma.user.create({
         data: {
           ...userData
@@ -86,6 +87,7 @@ export class AuthService {
       });
 
       teacher.userId = user.id;
+      teacher.status = 'pending';
       const createTeacher = await this.prisma.teacher.create({
         data: teacher
       });
@@ -162,6 +164,7 @@ export class AuthService {
 
     const { student, ...userData } = authRegisterStudentDto;
 
+    userData.isActive = false;
     const user = await this.prisma.user.create({
       data: {
         ...userData

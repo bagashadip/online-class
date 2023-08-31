@@ -60,4 +60,8 @@ export class CreateTeacherDto {
     @ApiProperty()
     @IsOptional()
     cvDocument: string | null;
+
+    @ApiProperty()
+    @IsOptional()
+    status: string | null;
 }

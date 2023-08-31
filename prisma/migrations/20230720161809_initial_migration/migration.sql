@@ -78,6 +78,7 @@ CREATE TABLE "teachers" (
     "experienceType" VARCHAR(100),
     "currentJob" VARCHAR(100),
     "cvDocument" VARCHAR(255),
+    "status" VARCHAR(100),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

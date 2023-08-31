@@ -4,6 +4,7 @@ import { UpdateTeacherDto } from './dto/update-teacher.dto';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { PrismaService } from '@/utils/prisma/prisma.service';
 import { DataTableService } from '@/utils/datatable/datatable.service';
+import { UpdateStatusTeacherDto } from './dto/update-status-teacher.dto';
 
 @Injectable()
 export class TeachersService {
@@ -120,5 +121,45 @@ export class TeachersService {
         id
       }
     });
+  }
+
+  async changeStatus(id: string, updateStatusTeacherDto: UpdateStatusTeacherDto) {
+    const teacher = await this.prisma.teacher.findUnique({ where: { id }});
+    if (!teacher) {
+      throw new BadRequestException('Teacher not found');
+    }
+
+    if (updateStatusTeacherDto.status === 'verified_by_head') {
+      const user = await this.prisma.user.findUnique({ where: { id: teacher.userId }});
+      if (!user) {
+        throw new BadRequestException('User not found');
+      }
+
+      await this.prisma.user.update({
+        where: {
+          id: teacher.userId
+        },
+        data: {
+          isActive: true
+        }
+      })
+    }
+
+    let teacherUpdate = await this.prisma.teacher.update({
+      where: {
+        id,
+      },
+      data: {
+        ...updateStatusTeacherDto
+      }
+    });
+
+    if (teacherUpdate) {
+      return {
+        status: 1,
+        message: 'Status has been updated to ' + updateStatusTeacherDto.status
+      }
+    }
+    
   }
 }

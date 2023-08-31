@@ -51,6 +51,9 @@ export class TeacherEntity implements Teacher {
   cvDocument: string;
 
   @ApiProperty()
+  status: string;
+
+  @ApiProperty()
   createdAt: Date;
 
   @ApiProperty()
