@@ -17,7 +17,6 @@ export class TeachersController {
   constructor(private readonly teachersService: TeachersService) {}
 
   @Get()
-  @ApiExcludeEndpoint()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'user-management:teachers'])
   @ApiOkResponse({
@@ -33,8 +32,6 @@ export class TeachersController {
       }
     }
   })
-  
-  @ApiExcludeEndpoint()
   findAll(@Query() query: DataTableDto) {
     return this.teachersService.findAll(query);
   }
@@ -49,7 +46,6 @@ export class TeachersController {
   }
 
   @Get(':id')
-  @ApiExcludeEndpoint()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'user-management:teachers'])
   @ApiCreatedResponse({ type: TeacherEntity })
