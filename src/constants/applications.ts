@@ -28,6 +28,23 @@ export const APPLICATIONS: Application[] = [
     ],
   },
   {
+    id: 'places',
+    name: 'Places',
+    description: 'Places',
+    modules: [
+      {
+        id: 'places',
+        name: 'Places',
+        ability: [
+          Permissions.CREATE,
+          Permissions.READ,
+          Permissions.UPDATE,
+          Permissions.DELETE,
+        ]
+      }
+    ]
+  },
+  {
     id: 'user-management',
     name: 'User Management',
     description: 'Manage users and roles',
@@ -64,5 +81,23 @@ export const APPLICATIONS: Application[] = [
         ],
       },
     ],
+  },
+  {
+    id: 'teacher-management',
+    name: 'Teacher Management',
+    description: 'Manage teachers',
+    modules: [
+      {
+        id: 'teachers',
+        name: 'Teachers',
+        ability: [
+          Permissions.CREATE,
+          Permissions.READ,
+          Permissions.UPDATE,
+          Permissions.DELETE,
+          Permissions.RESET_PASSWORD,
+        ],
+      }
+    ]
   },
 ];
