@@ -18,7 +18,7 @@ export class TeachersController {
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'places:places'])
+  @CheckPermissions([Permissions.READ, 'teacher-management:teachers'])
   @ApiOkResponse({
     schema: {
       type: 'object',
@@ -39,7 +39,7 @@ export class TeachersController {
   @Post()
   @ApiExcludeEndpoint()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'places:places'])
+  @CheckPermissions([Permissions.CREATE, 'teacher-management:teachers'])
   @ApiCreatedResponse({ type: TeacherEntity })
   create(@Body() createTeacherDto: CreateTeacherDto) {
     return this.teachersService.create(createTeacherDto);
@@ -47,7 +47,7 @@ export class TeachersController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'places:places'])
+  @CheckPermissions([Permissions.READ, 'teacher-management:teachers'])
   @ApiCreatedResponse({ type: TeacherEntity })
   findOne(@Param('id') id: string) {
     return this.teachersService.findOne(id);
@@ -56,7 +56,7 @@ export class TeachersController {
   @Patch(':id')
   @ApiExcludeEndpoint()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.UPDATE, 'places:places'])
+  @CheckPermissions([Permissions.UPDATE, 'teacher-management:teachers'])
   @ApiCreatedResponse({ type: TeacherEntity })
   update(@Param('id') id: string, @Body() updateTeacherDto: UpdateTeacherDto) {
     return this.teachersService.update(id, updateTeacherDto);
@@ -65,7 +65,7 @@ export class TeachersController {
   @Delete(':id')
   @ApiExcludeEndpoint()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.DELETE, 'places:places'])
+  @CheckPermissions([Permissions.DELETE, 'teacher-management:teachers'])
   @ApiCreatedResponse({ type: TeacherEntity })
   remove(@Param('id') id: string) {
     return this.teachersService.remove(id);
@@ -73,7 +73,7 @@ export class TeachersController {
 
   @Patch('change-status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.UPDATE, 'places:places'])
+  @CheckPermissions([Permissions.UPDATE, 'teacher-management:teachers'])
   @ApiCreatedResponse({ type: TeacherEntity})
   changeStatus(@Param('id') id: string, @Body() updateStatusTeacherDto: UpdateStatusTeacherDto) {
     return this.teachersService.changeStatus(id, updateStatusTeacherDto); 

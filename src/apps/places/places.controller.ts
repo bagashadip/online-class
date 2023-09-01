@@ -16,7 +16,7 @@ export class PlacesController {
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'user-management:places'])
+  @CheckPermissions([Permissions.READ, 'places:places'])
   @ApiOkResponse({
     schema: {
       type: 'object',
@@ -36,7 +36,7 @@ export class PlacesController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'user-management:places'])
+  @CheckPermissions([Permissions.READ, 'places:places'])
   @ApiOkResponse({ type: PlaceEntity })
   findOne(@Param('id') id: string) {
     return this.placesService.findOne(id);
@@ -44,7 +44,7 @@ export class PlacesController {
 
   @Post()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'user-management:places'])
+  @CheckPermissions([Permissions.CREATE, 'places:places'])
   @ApiCreatedResponse({ type: PlaceEntity })
   create(@Body() createPlaceDto: CreatePlaceDto) {
     return this.placesService.create(createPlaceDto);
@@ -52,7 +52,7 @@ export class PlacesController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'user-management:places'])
+  @CheckPermissions([Permissions.CREATE, 'places:places'])
   @ApiCreatedResponse({ type: PlaceEntity })
   update(@Param('id') id: string, @Body() updatePlaceDto: UpdatePlaceDto) {
     return this.placesService.update(id, updatePlaceDto);
@@ -60,7 +60,7 @@ export class PlacesController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'user-management:places'])
+  @CheckPermissions([Permissions.CREATE, 'places:places'])
   @ApiCreatedResponse({ type: PlaceEntity })
   remove(@Param('id') id: string) {
     return this.placesService.remove(id);
