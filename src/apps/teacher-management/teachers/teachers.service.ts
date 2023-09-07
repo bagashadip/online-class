@@ -16,7 +16,7 @@ export class TeachersService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT t."id", t."userId", u."name", t."gender", t."phone", t."birthPlace", t."birthDate", t."address", t."identityNumber", t."identityPicture", t."selfiePicture", t."lastEducation", t."university", t."faculty", t."experienceType", t."currentJob", t."cvDocument", t."registerType", t."createdAt"
+      SELECT t."id", t."userId", u."name", t."gender", t."phone", t."birthPlace", t."birthDate", t."address", t."identityNumber", t."identityPicture", t."selfiePicture", t."lastEducation", t."university", t."faculty", t."experienceType", t."currentJob", t."cvDocument", t."status", t."registerType", t."createdAt"
       FROM teachers t JOIN users u ON t."userId" = u."id"`,
       {
         orderableColumn: [
@@ -37,6 +37,7 @@ export class TeachersService {
           'experienceType',
           'currentJob',
           'cvDocument',
+          'status',
           'registerType'
         ],
         searchableColumn: [
@@ -48,6 +49,7 @@ export class TeachersService {
           'university',
           'faculty',
           'identityNumber',
+          'status',
           'registerType'
         ]
       },
