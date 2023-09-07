@@ -90,6 +90,7 @@ model Teacher {
   currentJob      String?  @db.VarChar(100)
   cvDocument      String?  @db.VarChar(255)
   status          String?  @db.VarChar(100)
+  registerType    String?  @db.VarChar(20)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -162,6 +163,7 @@ model Student {
   userId            String          @unique @db.Uuid
   identityNumber    String          @db.VarChar(100)
   birthDate         String          @db.VarChar(20)
+  gender            String          @db.VarChar(20)
   user           User            @relation(fields: [userId], references: [id])
   courseStudents CourseStudent[]
 

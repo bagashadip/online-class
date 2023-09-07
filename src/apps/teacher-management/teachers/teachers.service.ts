@@ -16,12 +16,13 @@ export class TeachersService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT t."id", t."userId", t."gender", t."phone", t."birthPlace", t."birthDate", t."address", t."identityNumber", t."identityPicture", t."selfiePicture", t."lastEducation", t."university", t."faculty", t."experienceType", t."currentJob", t."cvDocument", t."createdAt"
-      FROM teachers t`,
+      SELECT t."id", t."userId", u."name", t."gender", t."phone", t."birthPlace", t."birthDate", t."address", t."identityNumber", t."identityPicture", t."selfiePicture", t."lastEducation", t."university", t."faculty", t."experienceType", t."currentJob", t."cvDocument", t."registerType", t."createdAt"
+      FROM teachers t JOIN users u ON t."userId" = u."id"`,
       {
         orderableColumn: [
           'id',
           'userId',
+          'name',
           'genre',
           'phone',
           'birthPlace',
@@ -35,16 +36,19 @@ export class TeachersService {
           'faculty',
           'experienceType',
           'currentJob',
-          'cvDocument'
+          'cvDocument',
+          'registerType'
         ],
         searchableColumn: [
           'id',
           'userId',
+          'name',
           'genre',
           'phone',
           'university',
           'faculty',
-          'identityNumber'
+          'identityNumber',
+          'registerType'
         ]
       },
       {
@@ -58,6 +62,14 @@ export class TeachersService {
   async findOne(id: string) {
     const teacher = await this.prisma.teacher.findUnique({
       where: { id },
+      include: {
+        user: {
+          select: {
+            name: true,
+            email: true
+          },
+        },
+      },
     });
 
     if (!teacher) {

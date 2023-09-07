@@ -64,4 +64,9 @@ export class CreateTeacherDto {
     @ApiProperty()
     @IsOptional()
     status: string | null;
+
+    @ApiProperty()
+    @IsOptional()
+    @IsIn(['individu', 'organisasi'], { message: 'register_type must be either "individu" or "organisasi"' })
+    registerType: string | null;
 }

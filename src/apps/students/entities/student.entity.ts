@@ -13,6 +13,9 @@ export class StudentEntity implements Student {
 
     @ApiProperty()
     birthDate: string;
+
+    @ApiProperty()
+    gender: string;
     
     @ApiProperty()
     createdAt: Date;

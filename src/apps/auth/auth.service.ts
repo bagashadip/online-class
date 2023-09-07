@@ -88,6 +88,7 @@ export class AuthService {
 
       teacher.userId = user.id;
       teacher.status = 'pending';
+      teacher.registerType = registerType;
       const createTeacher = await this.prisma.teacher.create({
         data: teacher
       });

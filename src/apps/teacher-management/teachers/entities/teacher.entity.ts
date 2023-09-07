@@ -54,6 +54,9 @@ export class TeacherEntity implements Teacher {
   status: string;
 
   @ApiProperty()
+  registerType: string;
+
+  @ApiProperty()
   createdAt: Date;
 
   @ApiProperty()

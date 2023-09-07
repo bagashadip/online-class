@@ -46,9 +46,10 @@ export class MeController {
   async getProfile(@Request() req) {
     const data = await this.usersService.findActiveUsers(req.user.id);
     const permissions = await this.usersService.getAllPermissions(
-      req.user.role,
+      req.user.roleId,
     );
 
+    // return req.user;
     return {
       ...data,
       permissions,

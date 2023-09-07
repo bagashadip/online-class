@@ -79,6 +79,7 @@ CREATE TABLE "teachers" (
     "currentJob" VARCHAR(100),
     "cvDocument" VARCHAR(255),
     "status" VARCHAR(100),
+    "registerType" VARCHAR(20),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -143,6 +144,7 @@ CREATE TABLE "students" (
     "userId" UUID NOT NULL,
     "identityNumber" VARCHAR(100) NOT NULL,
     "birthDate" VARCHAR(20) NOT NULL,
+    "gender" VARCHAR(20) NOT NULL,
 
     CONSTRAINT "students_pkey" PRIMARY KEY ("id")
 );
