@@ -4,6 +4,7 @@ import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { DataTableService } from '@/utils/datatable/datatable.service';
+import { ChangeStatusCourseDto } from './dto/change-status-course.dto';
 
 @Injectable()
 export class CoursesService {
@@ -15,13 +16,14 @@ export class CoursesService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName", c."isActive", c."createdAt" FROM courses c
+      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName", cs."name" as "status", cc."id" as categoryId, c."isActive", c."createdAt" FROM courses c
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
+      JOIN course_statuses cs on cs."id" = c."courseStatusId"
       JOIN places p on p."id" = c."placeId"
       JOIN teachers t on t."id" = c."teacherId"`,
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
-        searchableColumn: ['id', 'name', 'phone', 'address'],
+        searchableColumn: ['id', 'name', 'phone', 'address', 'status'],
       },
       {
         ...params,
@@ -87,5 +89,33 @@ export class CoursesService {
         id,
       },
     });
+  }
+
+  async changeStatus(id: string, changeStatusCourseDto: ChangeStatusCourseDto) {
+    const status = await this.prisma.courseStatus.findUnique({
+      where: { id: changeStatusCourseDto.status },
+    });
+
+    if (!status) {
+      throw new BadRequestException('Status not found');
+    }
+
+    const courseUpdate = await this.prisma.course.update({
+      where: {
+        id,
+      },
+      data: {
+        courseStatusId: changeStatusCourseDto.status,
+      },
+    });
+
+    if (courseUpdate) {
+      return {
+        status: 1,
+        message:
+          'Status status has been updated to ' +
+          changeStatusCourseDto.status,
+      };
+    }
   }
 }

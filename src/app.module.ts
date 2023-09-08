@@ -19,6 +19,7 @@ import { StudentsModule } from './apps/students/students.module';
 import { CoursesModule } from './apps/course-management/courses/courses.module';
 import { CourseCategoriesModule } from './apps/course-management/course-categories/course-categories.module';
 import { CourseStatusesModule } from './apps/course-management/course-statuses/course-statuses.module';
+import { PublicApiModule } from './apps/public-api/public-api.module';
 
 @Module({
   imports: [
@@ -42,7 +43,8 @@ import { CourseStatusesModule } from './apps/course-management/course-statuses/c
     StudentsModule,
     CoursesModule,
     CourseCategoriesModule,
-    CourseStatusesModule
+    CourseStatusesModule,
+    PublicApiModule
   ],
   controllers: [AppController],
   providers: [AppService],

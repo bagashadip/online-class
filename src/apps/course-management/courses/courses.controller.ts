@@ -28,6 +28,7 @@ import {
 } from '@utils/casl/permissions.guard';
 import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { ChangeStatusCourseDto } from './dto/change-status-course.dto';
 
 @Controller('courses')
 @ApiTags('Courses')
@@ -91,5 +92,13 @@ export class CoursesController {
   @ApiOkResponse({ type: CourseEntity })
   remove(@Param('id') id: string) {
     return this.coursesService.remove(id);
+  }
+
+  @Patch('change-status/:id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.UPDATE, 'course-management:courses'])
+  @ApiCreatedResponse({ type: CourseEntity})
+  changeStatus(@Param('id') id: string, @Body() changeStatusCourseDto: ChangeStatusCourseDto) {
+    return this.coursesService.changeStatus(id, changeStatusCourseDto); 
   }
 }

@@ -1,0 +1,35 @@
+import { Injectable } from '@nestjs/common';
+import { CreatePublicApiDto } from './dto/create-public-api.dto';
+import { UpdatePublicApiDto } from './dto/update-public-api.dto';
+import { PrismaService } from '@/utils/prisma/prisma.service';
+import { DataTableService } from '@/utils/datatable/datatable.service';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
+
+@Injectable()
+export class PublicApiService {
+  constructor(
+    private prisma: PrismaService,
+    private dataTable: DataTableService,
+  ) {}
+
+  findAll(params?: DataTableDto) {
+    this.dataTable.fromQuery(
+      `
+      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName", cs."name" as "status", cc."id" as "categoryId", c."schedule", c."isActive", c."createdAt" FROM courses c
+      JOIN course_categories cc on cc."id" = c."courseCategoryId"
+      JOIN course_statuses cs on cs."id" = c."courseStatusId"
+      JOIN places p on p."id" = c."placeId"
+      JOIN teachers t on t."id" = c."teacherId"`,
+      {
+        orderableColumn: ['id', 'name', 'address', 'createdAt'],
+        searchableColumn: ['name', 'phone', 'status', 'courseCategory'],
+        filterableColumn: ['isActive', 'schedule'],
+      },
+      {
+        ...params,
+      },
+    );
+
+    return this.dataTable.execute();
+  }
+}
