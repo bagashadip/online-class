@@ -16,6 +16,9 @@ import { TeacherInstitutionsModule } from './apps/teacher-management/teacher-ins
 import { TeacherCertificatesModule } from './apps/teacher-management/teacher-certificates/teacher-certificates.module';
 import { TeacherOrganizationsModule } from './apps/teacher-management/teacher-organizations/teacher-organizations.module';
 import { StudentsModule } from './apps/students/students.module';
+import { CoursesModule } from './apps/course-management/courses/courses.module';
+import { CourseCategoriesModule } from './apps/course-management/course-categories/course-categories.module';
+import { CourseStatusesModule } from './apps/course-management/course-statuses/course-statuses.module';
 
 @Module({
   imports: [
@@ -37,6 +40,9 @@ import { StudentsModule } from './apps/students/students.module';
     TeacherCertificatesModule,
     TeacherOrganizationsModule,
     StudentsModule,
+    CoursesModule,
+    CourseCategoriesModule,
+    CourseStatusesModule
   ],
   controllers: [AppController],
   providers: [AppService],

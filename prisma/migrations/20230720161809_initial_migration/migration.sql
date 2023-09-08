@@ -163,7 +163,7 @@ CREATE TABLE "course_categories" (
 
 -- CreateTable
 CREATE TABLE "course_statuses" (
-    "id" UUID NOT NULL,
+    "id" VARCHAR(255) NOT NULL,
     "name" VARCHAR(255) NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -177,7 +177,7 @@ CREATE TABLE "courses" (
     "courseCategoryId" UUID NOT NULL,
     "teacherId" UUID NOT NULL,
     "placeId" UUID NOT NULL,
-    "courseStatusId" UUID NOT NULL,
+    "courseStatusId" VARCHAR(255) NOT NULL,
     "name" VARCHAR(255) NOT NULL,
     "description" TEXT,
     "type" VARCHAR(100),
