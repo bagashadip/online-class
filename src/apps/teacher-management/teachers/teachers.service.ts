@@ -71,6 +71,9 @@ export class TeachersService {
             email: true
           },
         },
+        teacherOrganizations: true,
+        teacherCertificates: true,
+        teacherInstitutions: true
       },
     });
 
