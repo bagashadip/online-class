@@ -9,7 +9,7 @@ export class TeacherEntity implements Teacher {
   userId: string;
 
   @ApiProperty()
-  gender: string;
+  gender: string | null;
 
   @ApiProperty()
   phone: string | null;
@@ -24,7 +24,7 @@ export class TeacherEntity implements Teacher {
   address: string | null;
 
   @ApiProperty()
-  identityNumber: string;
+  identityNumber: string | null;
 
   @ApiProperty()
   identityPicture: string | null;

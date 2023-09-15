@@ -5,7 +5,7 @@ export class CreateTeacherDto {
     userId: string;
 
     @ApiProperty()
-    @IsIn(['M', 'F'], { message: 'Gender must be either "M" or "F"' })
+    @IsIn(['M', 'F', null, ""], { message: 'Gender must be either "M" or "F"' })
     @IsOptional()
     gender: string | null;
 
@@ -18,7 +18,7 @@ export class CreateTeacherDto {
     birthPlace: string | null;
 
     @ApiProperty()
-    @IsDateString()
+    @IsOptional()
     birthDate: string | null;
 
     @ApiProperty()
@@ -26,8 +26,8 @@ export class CreateTeacherDto {
     address: string | null;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Identity number is required' })
-    identityNumber: string;
+    @IsOptional()
+    identityNumber: string | null;
 
     @ApiProperty()
     @IsOptional()
@@ -70,3 +70,4 @@ export class CreateTeacherDto {
     @IsIn(['individu', 'organisasi'], { message: 'register_type must be either "individu" or "organisasi"' })
     registerType: string | null;
 }
+
