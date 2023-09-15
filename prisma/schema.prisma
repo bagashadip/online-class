@@ -238,6 +238,7 @@ model Documentation {
   courseId  String   @db.Uuid
   mediaFile String   @db.VarChar(255)
   material  String   @db.Text
+  status    String   @db.VarChar(100)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

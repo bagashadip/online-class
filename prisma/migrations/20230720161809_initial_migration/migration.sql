@@ -210,6 +210,7 @@ CREATE TABLE "documentations" (
     "courseId" UUID NOT NULL,
     "mediaFile" VARCHAR(255) NOT NULL,
     "material" TEXT NOT NULL,
+    "status" VARCHAR(100),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
