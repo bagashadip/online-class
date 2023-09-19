@@ -136,5 +136,22 @@ export const APPLICATIONS: Application[] = [
         ],
       }
     ]
-  }
+  },
+  {
+    id: 'courses-management',
+    name: 'Courses',
+    description: 'Courses',
+    modules: [
+      {
+        id: 'courses',
+        name: 'Courses',
+        ability: [
+          Permissions.CREATE,
+          Permissions.READ,
+          Permissions.UPDATE,
+          Permissions.DELETE,
+        ]
+      }
+    ]
+  },
 ];
