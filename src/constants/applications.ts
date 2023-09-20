@@ -138,7 +138,7 @@ export const APPLICATIONS: Application[] = [
     ]
   },
   {
-    id: 'courses-management',
+    id: 'courses',
     name: 'Courses',
     description: 'Courses',
     modules: [
