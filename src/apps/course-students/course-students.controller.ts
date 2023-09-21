@@ -4,12 +4,14 @@ import { CreateCourseStudentDto } from './dto/create-course-student.dto';
 import { UpdateCourseStudentDto } from './dto/update-course-student.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
-import { ApiCreatedResponse, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { CourseStudentEntity } from './entities/course-student.entity';
 import { ChangeStatusDto } from './dto/change-status.dto';
 
 @Controller('course-students')
+@ApiTags('Course Students')
+@ApiBearerAuth('JWT')
 export class CourseStudentsController {
   constructor(private readonly courseStudentsService: CourseStudentsService) {}
 
