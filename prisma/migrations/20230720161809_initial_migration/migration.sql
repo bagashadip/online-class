@@ -199,6 +199,7 @@ CREATE TABLE "course_students" (
     "courseId" UUID NOT NULL,
     "studentId" UUID NOT NULL,
     "status" VARCHAR(100),
+    "additionalDocument" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

@@ -221,12 +221,13 @@ model Course {
 }
 
 model CourseStudent {
-  id        String   @id @default(uuid()) @db.Uuid
-  courseId  String   @db.Uuid
-  studentId String   @db.Uuid
-  status    String?  @db.VarChar(100)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                  String   @id @default(uuid()) @db.Uuid
+  courseId            String   @db.Uuid
+  studentId           String   @db.Uuid
+  status              String?  @db.VarChar(100)
+  additionalDocument  String?  @db.Text
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   course  Course  @relation(fields: [courseId], references: [id])
   student Student @relation(fields: [studentId], references: [id])

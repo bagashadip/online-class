@@ -1,0 +1,109 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { CreateCourseStudentDto } from './dto/create-course-student.dto';
+import { UpdateCourseStudentDto } from './dto/update-course-student.dto';
+import { PrismaService } from '@/utils/prisma/prisma.service';
+import { DataTableService } from '@/utils/datatable/datatable.service';
+import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { ChangeStatusCourseDto } from '../course-management/courses/dto/change-status-course.dto';
+import { ChangeStatusDto } from './dto/change-status.dto';
+
+@Injectable()
+export class CourseStudentsService {
+  constructor(
+    private prisma: PrismaService,
+    private dataTable: DataTableService,
+  ) {}
+
+  findAll(params?: DataTableDto) {
+    this.dataTable.fromQuery(
+      `
+      SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName",
+      cs."studentId", u."name" as "studentName",
+      cs."additionalDocument", cs."status" as "courseStatus",
+      cs."createdAt" 
+      FROM course_students cs
+      JOIN courses c on c."id" = cs."courseId"
+      JOIN course_categories cc on cc."id" = c."courseCategoryId"
+      JOIN students s on s."id" = cs."studentId"
+      JOIN users u on u."id" = s."userId"`,
+      {
+        orderableColumn: ['studentName', 'courseName', 'categoryName', 'courseStatus', 'createdAt'],
+        searchableColumn: ['studentName', 'courseName', 'categoryName', 'courseStatus'],
+      },
+      {
+        ...params,
+      },
+    );
+
+    return this.dataTable.execute();
+  }
+
+  async findOne(id: string) {
+    const courseStudent = await this.prisma.courseStudent.findUnique({ where: { id } });
+    if (!courseStudent) {
+      throw new BadRequestException('Course student not found');
+    }
+    return courseStudent;
+  }
+
+  async create(createCourseStudentDto: CreateCourseStudentDto) {
+    return this.prisma.courseStudent.create({
+      data: {
+        ...createCourseStudentDto,
+      },
+    });
+  }
+
+  async update(id: string, updateCourseStudentDto: UpdateCourseStudentDto) {
+    const courseStudentIsExists = await this.prisma.courseStudent.findFirst({
+      where: { id: id },
+    });
+
+    if (!courseStudentIsExists) {
+      throw new BadRequestException(
+        'Course student not found',
+      );
+    }
+
+    return this.prisma.courseStudent.update({
+      where: {
+        id,
+      },
+      data: {
+        ...updateCourseStudentDto,
+      },
+    });
+  }
+
+  async remove(id: string) {
+    const courseStudent = await this.prisma.courseStudent.findUnique({ where: { id } });
+    if (!courseStudent) {
+      throw new BadRequestException('Course student not found');
+    }
+    return this.prisma.courseStudent.delete({
+      where: {
+        id,
+      },
+    });
+  }
+
+  async changeStatus(id: string, changeStatusDto: ChangeStatusDto) {
+    const courseStudentUpdate = await this.prisma.courseStudent.update({
+      where: {
+        id,
+      },
+      data: {
+        status: changeStatusDto.status,
+      },
+    });
+
+    if (courseStudentUpdate) {
+      return {
+        status: 1,
+        message:
+          'Status status has been updated to ' +
+          changeStatusDto.status,
+      };
+    }
+  }
+}
