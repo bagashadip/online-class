@@ -8,6 +8,10 @@ import configs from './configs';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  if (Object.prototype.hasOwnProperty.call(process.env, 'BASE_PATH') && process.env.BASE_PATH !== '') {
+    app.setGlobalPrefix(process.env.BASE_PATH);
+  }
+
   app.use(bodyParser.json({ limit: '10mb' }));
   app.use(bodyParser.urlencoded({ limit: '10mb', extended: true }));
 
@@ -35,8 +39,9 @@ async function bootstrap() {
       .build();
     const document = SwaggerModule.createDocument(app, config);
     // Import to postman
-    SwaggerModule.setup('swagger', app, document, {
+    SwaggerModule.setup('api/swagger', app, document, {
       customCss: '.topbar{display: none !important;}',
+      useGlobalPrefix: true,
       swaggerOptions: {
         tagsSorter: 'alpha',
         operationsSorter: 'alpha',
