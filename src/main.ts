@@ -39,7 +39,7 @@ async function bootstrap() {
       .build();
     const document = SwaggerModule.createDocument(app, config);
     // Import to postman
-    SwaggerModule.setup('api/swagger', app, document, {
+    SwaggerModule.setup('swagger', app, document, {
       customCss: '.topbar{display: none !important;}',
       useGlobalPrefix: true,
       swaggerOptions: {
