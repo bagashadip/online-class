@@ -18,4 +18,8 @@ export class CreateCourseCategoryDto {
   @IsBoolean()
   @IsNotEmpty({ message: 'Category isActive is required' })
   isActive: boolean;
+
+  @ApiProperty()
+  @IsOptional()
+  image: string;
 }

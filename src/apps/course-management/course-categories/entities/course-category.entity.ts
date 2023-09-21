@@ -15,6 +15,9 @@ export class CourseCategoryEntity implements CourseCategory {
   isActive: boolean;
 
   @ApiProperty()
+  image: string;
+
+  @ApiProperty()
   createdAt: Date;
 
   @ApiProperty()

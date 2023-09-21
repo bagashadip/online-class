@@ -15,7 +15,7 @@ export class CourseCategoriesService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT cc."id", cc."name", cc."createdAt" FROM course_categories cc WHERE cc."isActive" = true`,
+      SELECT cc."id", cc."name", cc."image", cc."createdAt" FROM course_categories cc WHERE cc."isActive" = true`,
       {
         orderableColumn: ['id', 'name', 'createdAt'],
         searchableColumn: ['id', 'name'],
