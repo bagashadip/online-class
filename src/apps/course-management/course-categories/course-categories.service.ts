@@ -58,12 +58,12 @@ export class CourseCategoriesService {
 
   async update(id: string, updateCourseCategoryDto: UpdateCourseCategoryDto) {
     const categoryIsExists = await this.prisma.courseCategory.findFirst({
-      where: { id: updateCourseCategoryDto.id, NOT: { id } },
+      where: { id: id },
     });
 
-    if (categoryIsExists) {
+    if (!categoryIsExists) {
       throw new BadRequestException(
-        'Category ' + updateCourseCategoryDto.id + ' already exists',
+        'Category does not exists',
       );
     }
 

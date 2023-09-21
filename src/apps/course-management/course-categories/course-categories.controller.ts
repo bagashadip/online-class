@@ -28,13 +28,13 @@ import {
 import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
-@Controller('course-categories')
-@ApiTags('Course Categories')
+@Controller('course-management')
+@ApiTags('Course Management')
 @ApiBearerAuth('JWT')
 export class CourseCategoriesController {
   constructor(private readonly courseCategoriesService: CourseCategoriesService) {}
 
-  @Get()
+  @Get('categories')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'course-management:categories'])
   @ApiOkResponse({
@@ -54,13 +54,13 @@ export class CourseCategoriesController {
     return this.courseCategoriesService.findAll(query);
   }
 
-  @Get('list')
+  @Get('categories/list')
   @UseGuards(JwtAuthGuard)
   list() {
     return this.courseCategoriesService.list();
   }
 
-  @Get(':id')
+  @Get('category/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'course-management:categories'])
   @ApiOkResponse({ type: CourseCategoryEntity })
@@ -68,7 +68,7 @@ export class CourseCategoriesController {
     return this.courseCategoriesService.findOne(id);
   }
 
-  @Post()
+  @Post('category')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.CREATE, 'course-management:categories'])
   @ApiCreatedResponse({ type: CourseCategoryEntity })
@@ -76,7 +76,7 @@ export class CourseCategoriesController {
     return this.courseCategoriesService.create(createCourseCategoryDto);
   }
 
-  @Patch(':id')
+  @Patch('category/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-management:categories'])
   @ApiOkResponse({ type: CourseCategoryEntity })
@@ -84,7 +84,7 @@ export class CourseCategoriesController {
     return this.courseCategoriesService.update(id, updateCourseCategoryDto);
   }
 
-  @Delete(':id')
+  @Delete('category/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.DELETE, 'course-management:categories'])
   @ApiOkResponse({ type: CourseCategoryEntity })

@@ -30,13 +30,13 @@ import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { ChangeStatusCourseDto } from './dto/change-status-course.dto';
 
-@Controller('courses')
-@ApiTags('Courses')
+@Controller('course-management')
+@ApiTags('Course Management')
 @ApiBearerAuth('JWT')
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
-  @Get()
+  @Get('courses')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'course-management:courses'])
   @ApiOkResponse({
@@ -56,13 +56,13 @@ export class CoursesController {
     return this.coursesService.findAll(query);
   }
 
-  @Get('list')
+  @Get('courses/list')
   @UseGuards(JwtAuthGuard)
   list() {
     return this.coursesService.list();
   }
 
-  @Get(':id')
+  @Get('course/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'course-management:courses'])
   @ApiOkResponse({ type: CourseEntity })
@@ -70,7 +70,7 @@ export class CoursesController {
     return this.coursesService.findOne(id);
   }
 
-  @Post()
+  @Post('course')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.CREATE, 'course-management:courses'])
   @ApiCreatedResponse({ type: CourseEntity })
@@ -78,7 +78,7 @@ export class CoursesController {
     return this.coursesService.create(createCourseDto);
   }
 
-  @Patch(':id')
+  @Patch('course/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-management:courses'])
   @ApiOkResponse({ type: CourseEntity })
@@ -86,7 +86,7 @@ export class CoursesController {
     return this.coursesService.update(id, updateCourseDto);
   }
 
-  @Delete(':id')
+  @Delete('course/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.DELETE, 'course-management:courses'])
   @ApiOkResponse({ type: CourseEntity })
@@ -94,7 +94,7 @@ export class CoursesController {
     return this.coursesService.remove(id);
   }
 
-  @Patch('change-status/:id')
+  @Patch('course/change-status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-management:courses'])
   @ApiCreatedResponse({ type: CourseEntity})

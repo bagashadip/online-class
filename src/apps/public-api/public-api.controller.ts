@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 import { PublicApiService } from './public-api.service';
 import { ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
-import { CourseEntity } from '../courses/entities/courses.entity';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { CourseEntity } from '../courses/entities/course.entity';
 
 @Controller('public-api')
 @ApiTags('Public API')

@@ -29,13 +29,13 @@ import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { APPLICATIONS } from '@/constants/applications';
 
-@Controller('course-statuses')
-@ApiTags('Course Statuses')
+@Controller('course-management')
+@ApiTags('Course Management')
 @ApiBearerAuth('JWT')
 export class CourseStatusesController {
   constructor(private readonly courseStatusesService: CourseStatusesService) {}
 
-  @Get()
+  @Get('statuses')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'course-management:statuses'])
   @ApiOkResponse({
@@ -55,13 +55,13 @@ export class CourseStatusesController {
     return this.courseStatusesService.findAll(query);
   }
 
-  @Get('list')
+  @Get('statuses/list')
   @UseGuards(JwtAuthGuard)
   list() {
     return this.courseStatusesService.list();
   }
 
-  @Get(':id')
+  @Get('status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'course-management:statuses'])
   @ApiOkResponse({ type: CourseStatusEntity })
@@ -69,7 +69,7 @@ export class CourseStatusesController {
     return this.courseStatusesService.findOne(id);
   }
 
-  @Post()
+  @Post('status')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.CREATE, 'course-management:statuses'])
   @ApiCreatedResponse({ type: CourseStatusEntity })
@@ -77,7 +77,7 @@ export class CourseStatusesController {
     return this.courseStatusesService.create(createCourseStatusDto);
   }
 
-  @Patch(':id')
+  @Patch('status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-management:statuses'])
   @ApiOkResponse({ type: CourseStatusEntity })
@@ -85,7 +85,7 @@ export class CourseStatusesController {
     return this.courseStatusesService.update(id, updateCourseStatusDto);
   }
 
-  @Delete(':id')
+  @Delete('status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.DELETE, 'course-management:statuses'])
   @ApiOkResponse({ type: CourseStatusEntity })

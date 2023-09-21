@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@utils/prisma/prisma.service';
-import { CreateCourseDto } from './dto/create-courses.dto';
-import { UpdateCourseDto } from './dto/update-courses.dto';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { UpdateCourseDto } from './dto/update-course.dto';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 
@@ -15,14 +15,14 @@ export class CoursesService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName", c."isActive", c."createdAt" FROM courses c
+      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName", cs."name" as "status", cc."id" as categoryId, c."isActive", c."createdAt" FROM courses c
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
+      JOIN course_statuses cs on cs."id" = c."courseStatusId"
       JOIN places p on p."id" = c."placeId"
-      JOIN teachers t on t."id" = c."teacherId"
-      JOIN students s on s."id" = t."studentId"`,
+      JOIN teachers t on t."id" = c."teacherId"`,
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
-        searchableColumn: ['id', 'name', 'phone', 'address'],
+        searchableColumn: ['id', 'name', 'phone', 'address', 'status'],
       },
       {
         ...params,
@@ -50,16 +50,6 @@ export class CoursesService {
   }
 
   async create(createCourseDto: CreateCourseDto) {
-    const courseIsExists = await this.prisma.course.findUnique({
-      where: { id: createCourseDto.id },
-    });
-
-    if (courseIsExists) {
-      throw new BadRequestException([
-        'Course ' + createCourseDto.id + ' already exists',
-      ]);
-    }
-
     return this.prisma.course.create({
       data: {
         ...createCourseDto,
@@ -99,4 +89,5 @@ export class CoursesService {
       },
     });
   }
+
 }

@@ -11,9 +11,9 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { CoursesService } from './courses.service';
-import { CreateCourseDto } from './dto/create-courses.dto';
-import { UpdateCourseDto } from './dto/update-courses.dto';
-import { CourseEntity } from './entities/courses.entity';
+import { CreateCourseDto } from './dto/create-course.dto';
+import { UpdateCourseDto } from './dto/update-course.dto';
+import { CourseEntity } from './entities/course.entity';
 import {
   ApiTags,
   ApiCreatedResponse,
@@ -37,7 +37,7 @@ export class CoursesController {
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'user-management:courses'])
+  @CheckPermissions([Permissions.READ, 'courses:courses'])
   @ApiOkResponse({
     schema: {
       type: 'object',
@@ -63,7 +63,7 @@ export class CoursesController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'user-management:courses'])
+  @CheckPermissions([Permissions.READ, 'courses:courses'])
   @ApiOkResponse({ type: CourseEntity })
   findOne(@Param('id') id: string) {
     return this.coursesService.findOne(id);
@@ -71,7 +71,7 @@ export class CoursesController {
 
   @Post()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'user-management:courses'])
+  @CheckPermissions([Permissions.CREATE, 'courses:courses'])
   @ApiCreatedResponse({ type: CourseEntity })
   create(@Body() createCourseDto: CreateCourseDto) {
     return this.coursesService.create(createCourseDto);
@@ -79,7 +79,7 @@ export class CoursesController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.UPDATE, 'user-management:courses'])
+  @CheckPermissions([Permissions.UPDATE, 'courses:courses'])
   @ApiOkResponse({ type: CourseEntity })
   update(@Param('id') id: string, @Body() updateCourseDto: UpdateCourseDto) {
     return this.coursesService.update(id, updateCourseDto);
@@ -87,9 +87,10 @@ export class CoursesController {
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.DELETE, 'user-management:courses'])
+  @CheckPermissions([Permissions.DELETE, 'courses:courses'])
   @ApiOkResponse({ type: CourseEntity })
   remove(@Param('id') id: string) {
     return this.coursesService.remove(id);
   }
+
 }

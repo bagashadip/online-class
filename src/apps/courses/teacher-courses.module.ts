@@ -6,4 +6,4 @@ import { CoursesController } from './courses.controller';
   controllers: [CoursesController],
   providers: [CoursesService],
 })
-export class CoursesModule {}
+export class TeacherCoursesModule {}

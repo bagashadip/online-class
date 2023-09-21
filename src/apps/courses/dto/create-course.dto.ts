@@ -3,7 +3,6 @@ import { IsNotEmpty, IsBoolean } from 'class-validator';
 
 export class CreateCourseDto {
   @ApiProperty()
-  @IsNotEmpty()
   id: string;
 
   @ApiProperty()
