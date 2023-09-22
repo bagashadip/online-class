@@ -59,6 +59,8 @@ export class UsersService {
         username: true,
         email: true,
         name: true,
+        phone: true,
+        address: true,
         role: {
           select: {
             id: true,
@@ -71,6 +73,13 @@ export class UsersService {
             name: true,
           },
         },
+        student: {
+          select: {
+            identityNumber: true,
+            birthDate: true,
+            gender: true
+          }
+        }
       },
       where: { id, isActive: true },
     });
