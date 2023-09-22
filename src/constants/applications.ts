@@ -154,4 +154,21 @@ export const APPLICATIONS: Application[] = [
       }
     ]
   },
+  {
+    id: 'documentations',
+    name: 'Documentations',
+    description: 'Documentations',
+    modules: [
+      {
+        id: 'documentations',
+        name: 'Documentations',
+        ability: [
+          Permissions.CREATE,
+          Permissions.READ,
+          Permissions.UPDATE,
+          Permissions.DELETE,
+        ]
+      }
+    ]
+  },
 ];
