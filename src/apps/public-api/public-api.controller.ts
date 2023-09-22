@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Param,
   Query,
 } from '@nestjs/common';
 import { PublicApiService } from './public-api.service';
@@ -29,5 +30,11 @@ export class PublicApiController {
   })
   findAll(@Query() query: DataTableDto) {
     return this.publicApiService.findAll(query);
+  }
+
+  @Get('course/:id')
+  @ApiOkResponse({ type: CourseEntity })
+  findOne(@Param('id') id: string) {
+    return this.publicApiService.findOne(id);
   }
 }

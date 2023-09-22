@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreatePublicApiDto } from './dto/create-public-api.dto';
 import { UpdatePublicApiDto } from './dto/update-public-api.dto';
 import { PrismaService } from '@/utils/prisma/prisma.service';
@@ -32,5 +32,13 @@ export class PublicApiService {
     );
 
     return this.dataTable.execute();
+  }
+
+  async findOne(id: string) {
+    const course = await this.prisma.course.findUnique({ where: { id } });
+    if (!course) {
+      throw new BadRequestException('Course not found');
+    }
+    return course;
   }
 }
