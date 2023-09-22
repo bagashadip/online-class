@@ -94,18 +94,18 @@ model Teacher {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  user                 User                  @relation(fields: [userId], references: [id])
+  user                 User                 @relation(fields: [userId], references: [id])
   courses              Course[]
-  teacherCertificates  TeacherCertificate[]
-  teacherInstitutions  TeacherInstitution[]
-  teacherOrganizations TeacherOrganization[]
+  teacherCertificate  TeacherCertificate?    @relation(fields: [id], references: [teacherId], map: "teacher_certificate_fk")
+  teacherInstitution  TeacherInstitution?    @relation(fields: [id], references: [teacherId], map: "teacher_institution_fk")
+  teacherOrganization TeacherOrganization?   @relation(fields: [id], references: [teacherId], map: "teacher_organization_fk")
 
   @@map("teachers")
 }
 
 model TeacherInstitution {
   id                String   @id @default(uuid()) @db.Uuid
-  teacherId         String   @db.Uuid
+  teacherId         String   @unique @db.Uuid
   role              String?  @db.VarChar(100)
   institutionName   String?  @db.VarChar(200)
   companyField      String?  @db.VarChar(200)
@@ -115,14 +115,14 @@ model TeacherInstitution {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  teacher Teacher @relation(fields: [teacherId], references: [id])
+  teacher Teacher?
 
   @@map("teacher_institutions")
 }
 
 model TeacherOrganization {
   id                    String   @id @default(uuid()) @db.Uuid
-  teacherId             String   @db.Uuid
+  teacherId             String   @unique @db.Uuid
   nib                   String?  @db.VarChar(100)
   directorName          String?  @db.VarChar(100)
   companyName           String?  @db.VarChar(100)
@@ -136,14 +136,14 @@ model TeacherOrganization {
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
-  teacher Teacher @relation(fields: [teacherId], references: [id])
+  teacher Teacher?
 
   @@map("teacher_organizations")
 }
 
 model TeacherCertificate {
   id              String    @id @default(uuid()) @db.Uuid
-  teacherId       String    @db.Uuid
+  teacherId       String    @unique @db.Uuid
   subject         String    @db.VarChar(100)
   name            String    @db.VarChar(255)
   description     String?   @db.Text
@@ -153,7 +153,7 @@ model TeacherCertificate {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  teacher Teacher @relation(fields: [teacherId], references: [id])
+  teacher Teacher?
 
   @@map("teacher_certificates")
 }
