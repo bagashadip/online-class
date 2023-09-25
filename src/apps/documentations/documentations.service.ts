@@ -16,7 +16,7 @@ export class DocumentationsService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT c."id", d."courseId", d."mediaFile", d."material", d."status", d."createdAt" FROM documentations d`,
+      SELECT d."id", d."courseId", d."mediaFile", d."material", d."status", d."createdAt" FROM documentations d`,
       {
         orderableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
         searchableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
