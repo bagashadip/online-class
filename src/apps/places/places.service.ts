@@ -36,6 +36,10 @@ export class PlacesService {
     return this.dataTable.execute();
   }
 
+  async list() {
+    return this.prisma.place.findMany();
+  }
+
   async findOne(id: string) {
     const place = await this.prisma.place.findUnique({ where: { id }});
     if (!place) {
@@ -66,4 +70,6 @@ export class PlacesService {
       },
     });
   }
+
+  
 }

@@ -34,6 +34,13 @@ export class PlacesController {
     return this.placesService.findAll(query);
   }
 
+  @Get('list')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'places:list'])
+  list() {
+    return this.placesService.list()
+  }
+
   @Get(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'places:places'])

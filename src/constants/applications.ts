@@ -41,6 +41,13 @@ export const APPLICATIONS: Application[] = [
           Permissions.UPDATE,
           Permissions.DELETE,
         ]
+      },
+      {
+        id: 'list',
+        name: 'List',
+        ability: [
+          Permissions.READ,
+        ]
       }
     ]
   },
