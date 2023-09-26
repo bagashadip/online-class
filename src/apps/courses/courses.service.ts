@@ -47,7 +47,7 @@ export class CoursesService {
     if (!course) {
       throw new BadRequestException('Course not found');
     }
-    return course;
+    return course[0];
   }
 
   async list() {
