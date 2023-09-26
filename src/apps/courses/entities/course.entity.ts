@@ -41,6 +41,12 @@ export class CourseEntity implements Course {
   @ApiProperty()
   rating: number;
 
+  @ApiProperty()
+  capacity: number;
+
+  @ApiProperty()
+  syllabus_file: string;
+
   createdAt: Date;
 
   updatedAt: Date;

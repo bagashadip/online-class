@@ -16,7 +16,9 @@ export class CoursesService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName", cs."name" as "status", cc."id" as categoryId, c."isActive", c."createdAt" FROM courses c
+      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName",
+      cs."name" as "status", cc."id" as categoryId, c."isActive", c."rating", c."capacity", c."syllabus_file", c."createdAt" 
+      FROM courses c
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
       JOIN course_statuses cs on cs."id" = c."courseStatusId"
       JOIN places p on p."id" = c."placeId"
@@ -34,7 +36,15 @@ export class CoursesService {
   }
 
   async findOne(id: string) {
-    const course = await this.prisma.course.findUnique({ where: { id } });
+    const course = await this.prisma.$queryRaw`
+      SELECT c."id", c."name", c."courseCategoryId", c."teacherId", c."placeId", c."courseStatusId",
+      cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile",
+      c."isActive", c."rating", c."capacity", c."syllabus_file", c."createdAt", c."updatedAt"
+      FROM courses c 
+      JOIN course_statuses cs ON cs."id" = c."courseStatusId"
+      where c."id" = CAST(${id} AS UUID)
+    `;
+    
     if (!course) {
       throw new BadRequestException('Course not found');
     }

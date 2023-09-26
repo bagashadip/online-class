@@ -187,6 +187,8 @@ CREATE TABLE "courses" (
     "stateMentLetterFile" VARCHAR(255),
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "rating" DOUBLE PRECISION DEFAULT 0,
+    "capacity" INTEGER DEFAULT 0,
+    "syllabus_file" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

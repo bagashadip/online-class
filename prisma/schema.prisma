@@ -208,6 +208,8 @@ model Course {
   stateMentLetterFile String?  @db.VarChar(255)
   isActive            Boolean  @default(true)
   rating              Float?   @default(0)
+  capacity            Int?     @default(0)
+  syllabus_file       String?  @db.Text
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 

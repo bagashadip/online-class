@@ -3,9 +3,6 @@ import { IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreateCourseStudentDto {
     @ApiProperty()
-    id: string;
-
-    @ApiProperty()
     @IsNotEmpty()
     courseId: string;
 
