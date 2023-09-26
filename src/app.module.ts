@@ -23,6 +23,8 @@ import { PublicApiModule } from './apps/public-api/public-api.module';
 import { DocumentationsModule } from './apps/documentations/documentations.module';
 import { TeacherCoursesModule } from './apps/courses/teacher-courses.module';
 import { CourseStudentsModule } from './apps/course-students/course-students.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path'; 
 
 @Module({
   imports: [
@@ -30,6 +32,10 @@ import { CourseStudentsModule } from './apps/course-students/course-students.mod
       driver: 'postgresql',
       debugMode: process.env.NODE_ENV === 'development',
       maxLimitPerPage: 1000,
+    }),
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', '../assets'),
+      serveRoot: '/assets/'
     }),
     PrismaModule,
     OfficesModule,
