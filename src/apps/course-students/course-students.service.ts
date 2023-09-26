@@ -27,8 +27,19 @@ export class CourseStudentsService {
       JOIN students s on s."id" = cs."studentId"
       JOIN users u on u."id" = s."userId"`,
       {
-        orderableColumn: ['studentName', 'courseName', 'categoryName', 'courseStatus', 'createdAt'],
-        searchableColumn: ['studentName', 'courseName', 'categoryName', 'courseStatus'],
+        orderableColumn: [
+          'studentName',
+          'courseName',
+          'categoryName',
+          'courseStatus',
+          'createdAt',
+        ],
+        searchableColumn: [
+          'studentName',
+          'courseName',
+          'categoryName',
+          'courseStatus',
+        ],
       },
       {
         ...params,
@@ -39,7 +50,9 @@ export class CourseStudentsService {
   }
 
   async findOne(id: string) {
-    const courseStudent = await this.prisma.courseStudent.findUnique({ where: { id } });
+    const courseStudent = await this.prisma.courseStudent.findUnique({
+      where: { id },
+    });
     if (!courseStudent) {
       throw new BadRequestException('Course student not found');
     }
@@ -47,6 +60,22 @@ export class CourseStudentsService {
   }
 
   async create(createCourseStudentDto: CreateCourseStudentDto) {
+    const course = await this.prisma.course.findFirst({
+      where: { id: createCourseStudentDto.courseId },
+    });
+
+    if (!course) {
+      throw new BadRequestException('Course no found');
+    }
+
+    const student = await this.prisma.student.findFirst({
+      where: { id: createCourseStudentDto.studentId },
+    });
+
+    if (!student) {
+      throw new BadRequestException('Student not found');
+    }
+    
     return this.prisma.courseStudent.create({
       data: {
         ...createCourseStudentDto,
@@ -60,9 +89,7 @@ export class CourseStudentsService {
     });
 
     if (!courseStudentIsExists) {
-      throw new BadRequestException(
-        'Course student not found',
-      );
+      throw new BadRequestException('Course student not found');
     }
 
     return this.prisma.courseStudent.update({
@@ -76,7 +103,9 @@ export class CourseStudentsService {
   }
 
   async remove(id: string) {
-    const courseStudent = await this.prisma.courseStudent.findUnique({ where: { id } });
+    const courseStudent = await this.prisma.courseStudent.findUnique({
+      where: { id },
+    });
     if (!courseStudent) {
       throw new BadRequestException('Course student not found');
     }
@@ -100,9 +129,7 @@ export class CourseStudentsService {
     if (courseStudentUpdate) {
       return {
         status: 1,
-        message:
-          'Status status has been updated to ' +
-          changeStatusDto.status,
+        message: 'Status status has been updated to ' + changeStatusDto.status,
       };
     }
   }
