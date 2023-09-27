@@ -75,9 +75,15 @@ export class UsersService {
         },
         student: {
           select: {
+            id: true,
             identityNumber: true,
             birthDate: true,
             gender: true
+          }
+        },
+        teacher: {
+          select: {
+            id: true
           }
         }
       },
