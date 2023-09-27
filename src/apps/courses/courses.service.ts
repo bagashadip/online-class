@@ -60,6 +60,30 @@ export class CoursesService {
   }
 
   async create(createCourseDto: CreateCourseDto) {
+    const teacher = await this.prisma.teacher.findFirst({
+      where: { id: createCourseDto.teacherId }
+    });
+
+    if (!teacher) {
+      throw new BadRequestException('Teacher not found');
+    }
+
+    const category = await this.prisma.courseCategory.findFirst({
+      where: { id: createCourseDto.courseCategoryId }
+    });
+
+    if (!category) {
+      throw new BadRequestException('Category not found');
+    }
+
+    const place = await this.prisma.place.findFirst({
+      where: { id: createCourseDto.placeId }
+    });
+
+    if (!place) {
+      throw new BadRequestException('Place not found');
+    }
+    
     createCourseDto.isActive = false;
     createCourseDto.courseStatusId = 'pending';
     return this.prisma.course.create({
