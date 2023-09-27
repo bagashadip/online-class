@@ -122,6 +122,11 @@ export class UsersService {
             name: true,
           },
         },
+        teacher: {
+          select: {
+            id: true,
+          }
+        }
       },
       where: { OR: [{ username: email }, { email }] },
     });

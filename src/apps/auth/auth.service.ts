@@ -225,6 +225,9 @@ export class AuthService {
           office: {
             ...user.office,
           },
+          teacher: {
+            ...user.teacher
+          }
         },
       };
     } catch (err) {
