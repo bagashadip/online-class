@@ -54,6 +54,7 @@ CREATE TABLE "places" (
     "otherFacility" TEXT,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "picture" VARCHAR(255),
+    "available_time" TIMESTAMP(3)[],
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

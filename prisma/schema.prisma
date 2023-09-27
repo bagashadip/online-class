@@ -57,17 +57,18 @@ model User {
 }
 
 model Place {
-  id            String   @id @default(uuid()) @db.Uuid
-  name          String   @db.VarChar(255)
-  capacity      Int?     @default(0)
-  address       String?  @db.Text
-  type          String?  @db.VarChar(100)
-  facility      Json?
-  otherFacility String?  @db.Text
-  isActive      Boolean  @default(true)
-  picture       String?  @db.VarChar(255)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id              String      @id @default(uuid()) @db.Uuid
+  name            String      @db.VarChar(255)
+  capacity        Int?        @default(0)
+  address         String?     @db.Text
+  type            String?     @db.VarChar(100)
+  facility        Json?
+  otherFacility   String?     @db.Text
+  isActive        Boolean     @default(true)
+  picture         String?     @db.VarChar(255)
+  available_time  DateTime[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   @@map("places")
 }
