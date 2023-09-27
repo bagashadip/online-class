@@ -32,8 +32,7 @@ export class PlaceEntity implements Place {
     picture: string | null;
 
     @ApiProperty()
-    @IsArray()
-    available_time: Date[];
+    availableTime: Date[];
 
     @ApiProperty()
     createdAt: Date;

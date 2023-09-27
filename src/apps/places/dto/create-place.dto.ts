@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Prisma } from "@prisma/client";
-import { IsBoolean, IsNotEmpty, IsOptional } from "class-validator";
+import { IsArray, IsBoolean, IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreatePlaceDto {
     @ApiProperty()
@@ -29,4 +29,8 @@ export class CreatePlaceDto {
 
     @ApiProperty()
     picture: string | null;
+
+    @ApiProperty()
+    @IsArray()
+    availableTime: Date[];
 }
