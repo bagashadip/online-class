@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsBoolean } from 'class-validator';
+import { IsNotEmpty, IsBoolean, IsOptional } from 'class-validator';
 
 export class CreateCourseDto {
   @ApiProperty()
@@ -18,7 +18,6 @@ export class CreateCourseDto {
   placeId: string;
 
   @ApiProperty()
-  @IsNotEmpty()
   courseStatusId: string;
 
   @ApiProperty()
@@ -44,6 +43,7 @@ export class CreateCourseDto {
 
   @ApiProperty()
   @IsBoolean()
+  @IsOptional()
   isActive: boolean;
 
   @ApiProperty()

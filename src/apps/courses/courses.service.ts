@@ -61,6 +61,7 @@ export class CoursesService {
 
   async create(createCourseDto: CreateCourseDto) {
     createCourseDto.isActive = false;
+    createCourseDto.courseStatusId = 'pending';
     return this.prisma.course.create({
       data: {
         ...createCourseDto,

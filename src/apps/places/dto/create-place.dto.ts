@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Prisma } from "@prisma/client";
-import { IsBoolean, IsNotEmpty } from "class-validator";
+import { IsBoolean, IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreatePlaceDto {
     @ApiProperty()
@@ -24,6 +24,7 @@ export class CreatePlaceDto {
 
     @ApiProperty()
     @IsBoolean()
+    @IsOptional()
     isActive: boolean;
 
     @ApiProperty()

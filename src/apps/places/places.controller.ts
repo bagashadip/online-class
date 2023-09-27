@@ -47,7 +47,7 @@ export class PlacesController {
   @ApiOkResponse({ type: PlaceEntity })
   findOne(@Param('id') id: string) {
     return this.placesService.findOne(id);
-  }
+  } 
 
   @Post()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
