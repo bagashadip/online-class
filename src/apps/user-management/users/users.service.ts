@@ -132,6 +132,11 @@ export class UsersService {
           select: {
             id: true,
           }
+        },
+        student: {
+          select: {
+            id: true
+          }
         }
       },
       where: { OR: [{ username: email }, { email }] },
@@ -232,6 +237,40 @@ export class UsersService {
       if (!office) {
         throw new BadRequestException('Office not found');
       }
+    }
+
+    const studentIsExist = await this.prisma.student.findFirst({
+      where: { userId: id }
+    });
+
+    if (!studentIsExist) {
+      const teacherIsExist = await this.prisma.teacher.findFirst({
+        where: { userId: id }
+      });
+
+      if (!teacherIsExist) {
+        throw new BadRequestException('Teacher or student not found');
+      }
+
+      this.prisma.teacher.update({
+        where: {
+          id: teacherIsExist.id
+        },
+        data: {
+          birthDate: updateUserDto.birthDate,
+          identityNumber: updateUserDto.identityNumber
+        }
+      });
+    } else {
+      this.prisma.student.update({
+        where: {
+          id: studentIsExist.id
+        },
+        data: {
+          birthDate: updateUserDto.birthDate,
+          identityNumber: updateUserDto.identityNumber
+        }
+      });
     }
 
     return this.prisma.user.update({
