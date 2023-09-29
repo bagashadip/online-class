@@ -35,7 +35,7 @@ import { join } from 'path';
     }),
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', '../assets'),
-      serveRoot: '/assets/'
+      serveRoot: '/api/assets/'
     }),
     PrismaModule,
     OfficesModule,
