@@ -16,13 +16,15 @@ export class CoursesService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT c."id", c."name", cc."name" as "courseCategory", c."description", p."name" as "placeName",
-      cs."name" as "status", cc."id" as categoryId, c."isActive", c."rating", c."capacity", c."syllabus_file", c."createdAt" 
+      SELECT c."id", c."name", c."courseCategoryId", cc."name" as "courseCategory", c."teacherId", u."name" as "teacherName", c."placeId", p."name" as "placeName", c."courseStatusId",
+      cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile",
+      c."isActive", c."rating", c."capacity", c."syllabus_file", c."createdAt", c."updatedAt"
       FROM courses c
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
       JOIN course_statuses cs on cs."id" = c."courseStatusId"
       JOIN places p on p."id" = c."placeId"
-      JOIN teachers t on t."id" = c."teacherId"`,
+      JOIN teachers t on t."id" = c."teacherId"
+      JOIN users u ON u."id" = t."userId"`,
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
         searchableColumn: ['id', 'name', 'phone', 'address', 'status'],
