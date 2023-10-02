@@ -29,106 +29,100 @@ export class AuthService {
   }
 
   async registerTeacher(authRegisterTeacherDto: AuthRegisterTeacherDto) {
-    try {
+    const registerType = authRegisterTeacherDto.register_type;
+    delete authRegisterTeacherDto.register_type;
 
-      const registerType = authRegisterTeacherDto.register_type;
-      delete authRegisterTeacherDto.register_type;
+    // return authRegisterTeacherDto;
+    const usernameIsExists = await this.usersService.findByUsernameOrEmail(
+      authRegisterTeacherDto.username
+    );
 
-      // return authRegisterTeacherDto;
-      const usernameIsExists = await this.usersService.findByUsernameOrEmail(
-        authRegisterTeacherDto.username
-      );
+    if (usernameIsExists) {
+      throw new BadRequestException('Username already exist', '400');
+    }
 
-      if (usernameIsExists) {
-        return new BadRequestException('Username already exist');
+    const emailIsExists = await this.usersService.findByUsernameOrEmail(
+      authRegisterTeacherDto.email
+    );
+
+    if (emailIsExists) {
+      throw new BadRequestException('Email already exist');
+    }
+
+    // Has password
+    authRegisterTeacherDto.password = await bcrypt.hash(authRegisterTeacherDto.password, 10);
+
+    // check role exists
+    if (authRegisterTeacherDto.roleId) {
+      const role = await this.prisma.role.findFirst({
+        where: { id: authRegisterTeacherDto.roleId }
+      })
+
+      if (!role) {
+        throw new BadRequestException('Role not found');
       }
+    }
 
-      const emailIsExists = await this.usersService.findByUsernameOrEmail(
-        authRegisterTeacherDto.email
-      );
-
-      if (emailIsExists) {
-        return new BadRequestException('Email already exist');
+    if (registerType === 'organisasi') {
+      if (!authRegisterTeacherDto.organization) {
+        throw new BadRequestException('Organization data is required');
       }
+    }
 
-      // Has password
-      authRegisterTeacherDto.password = await bcrypt.hash(authRegisterTeacherDto.password, 10);
+    const { 
+      teacher, 
+      organization, 
+      institution, 
+      certificate, 
+      ...userData 
+    } = authRegisterTeacherDto; 
 
-      // check role exists
-      if (authRegisterTeacherDto.roleId) {
-        const role = await this.prisma.role.findFirst({
-          where: { id: authRegisterTeacherDto.roleId }
-        })
-
-        if (!role) {
-          throw new BadRequestException('Role not found');
-        }
+    userData.isActive = false;
+    const user = await this.prisma.user.create({
+      data: {
+        ...userData
       }
+    });
 
-      if (registerType === 'organisasi') {
-        if (!authRegisterTeacherDto.organization) {
-          throw new BadRequestException('Organization data is required');
-        }
-      }
+    teacher.userId = user.id;
+    teacher.status = 'pending';
+    teacher.registerType = registerType;
+    const createTeacher = await this.prisma.teacher.create({
+      data: teacher
+    });
 
-      const { 
-        teacher, 
-        organization, 
-        institution, 
-        certificate, 
-        ...userData 
-      } = authRegisterTeacherDto; 
-
-      userData.isActive = false;
-      const user = await this.prisma.user.create({
-        data: {
-          ...userData
-        }
+    if (registerType === 'organisasi') {
+      organization.teacherId = createTeacher.id;
+      const teacherOrganization = await this.prisma.teacherOrganization.create({
+        data: organization
       });
 
-      teacher.userId = user.id;
-      teacher.status = 'pending';
-      teacher.registerType = registerType;
-      const createTeacher = await this.prisma.teacher.create({
-        data: teacher
-      });
+      return {
+        status: true,
+        message: 'Teacher with type organization has been created'
+      }
+    }
 
-      if (registerType === 'organisasi') {
-        organization.teacherId = createTeacher.id;
-        const teacherOrganization = await this.prisma.teacherOrganization.create({
-          data: organization
+    if (registerType === 'individu') {
+      if (institution) {
+        institution.teacherId = createTeacher.id;
+        const teacherInstitution = await this.prisma.teacherInstitution.create({
+          data: institution
         });
-
-        return {
-          status: true,
-          message: 'Teacher with type organization has been created'
-        }
       }
 
-      if (registerType === 'individu') {
-        if (institution) {
-          institution.teacherId = createTeacher.id;
-          const teacherInstitution = await this.prisma.teacherInstitution.create({
-            data: institution
-          });
-        }
-
-        if (certificate) {
-          certificate.teacherId = createTeacher.id;
-          const teacherCertificate = await this.prisma.teacherCertificate.create({
-            data: certificate
-          });
-        }
-
-        return {
-          status: true,
-          message: 'Teacher with type individu has been created'
-        }
-        
+      if (certificate) {
+        certificate.teacherId = createTeacher.id;
+        const teacherCertificate = await this.prisma.teacherCertificate.create({
+          data: certificate
+        });
       }
 
-    } catch (err) {
-        return new BadRequestException(err);
+      return {
+        status: true,
+        message: 'Teacher with type individu has been created'
+      }
+      
     }
   }
 
@@ -138,7 +132,7 @@ export class AuthService {
     );
 
     if (usernameIsExists) {
-      return new BadRequestException('Username already exist');
+      throw new BadRequestException('Username already exist');
     }
 
     const emailIsExists = await this.usersService.findByUsernameOrEmail(
@@ -146,7 +140,7 @@ export class AuthService {
     );
 
     if (emailIsExists) {
-      return new BadRequestException('Email already exist');
+      throw new BadRequestException('Email already exist');
     }
 
     // Has password
@@ -227,9 +221,6 @@ export class AuthService {
           },
           teacher: {
             ...user.teacher
-          },
-          student: {
-            ...user.student
           }
         },
       };
