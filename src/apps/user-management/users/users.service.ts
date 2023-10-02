@@ -261,6 +261,9 @@ export class UsersService {
           identityNumber: updateUserDto.identityNumber
         }
       });
+
+      delete updateUserDto.birthDate;
+      delete updateUserDto.identityNumber;
     } else {
       this.prisma.student.update({
         where: {
@@ -271,6 +274,8 @@ export class UsersService {
           identityNumber: updateUserDto.identityNumber
         }
       });
+      delete updateUserDto.birthDate;
+      delete updateUserDto.identityNumber;
     }
 
     return this.prisma.user.update({

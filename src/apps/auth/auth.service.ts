@@ -221,6 +221,9 @@ export class AuthService {
           },
           teacher: {
             ...user.teacher
+          },
+          student: {
+            ...user.student
           }
         },
       };

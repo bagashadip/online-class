@@ -14,6 +14,8 @@ import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { UserEntity } from '@apps/user-management/users/entities/user.entity';
 import { UpdateUserDto } from '@apps/user-management/users/dto/update-user.dto';
 import { ChangePasswordDto } from '@apps/user-management/users/dto/change-password.dto';
+import { MeEntity } from './entities/me.entity';
+import { UpdateMeDto } from './dto/update-me.dto';
 
 @Controller('me')
 @ApiTags('Me')
@@ -69,8 +71,8 @@ export class MeController {
 
   @Patch()
   @UseGuards(JwtAuthGuard)
-  @ApiOkResponse({ type: UserEntity })
-  update(@Request() req, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(req.user.id, updateUserDto);
+  @ApiOkResponse({ type: MeEntity })
+  update(@Request() req, @Body() updateMeDto: UpdateMeDto) {
+    return this.usersService.update(req.user.id, updateMeDto);
   }
 }
