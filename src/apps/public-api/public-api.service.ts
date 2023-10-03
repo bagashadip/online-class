@@ -36,7 +36,7 @@ export class PublicApiService {
 
   async findOne(id: string) {
     const course = await this.prisma.$queryRaw`
-      SELECT c."id", c."name", c."courseCategoryId", cc."name" as "courseCategory", c."teacherId", u."name" as "teacherName", c."placeId", p."name" as "placeName", c."courseStatusId",
+      SELECT c."id", c."name", c."courseCategoryId", cc."name" as "courseCategory", cc."image", c."teacherId", u."name" as "teacherName", c."placeId", p."name" as "placeName", c."courseStatusId",
       cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile",
       c."isActive", c."rating", c."capacity", c."syllabus_file", c."createdAt", c."updatedAt"
       FROM courses c 
