@@ -252,7 +252,7 @@ export class UsersService {
         throw new BadRequestException('Teacher or student not found');
       }
 
-      this.prisma.teacher.update({
+      await this.prisma.teacher.update({
         where: {
           id: teacherIsExist.id
         },
@@ -265,7 +265,7 @@ export class UsersService {
       delete updateUserDto.birthDate;
       delete updateUserDto.identityNumber;
     } else {
-      this.prisma.student.update({
+      await this.prisma.student.update({
         where: {
           id: studentIsExist.id
         },
@@ -278,13 +278,53 @@ export class UsersService {
       delete updateUserDto.identityNumber;
     }
 
-    return this.prisma.user.update({
+    await this.prisma.user.update({
       where: {
         id,
       },
       data: {
         ...updateUserDto,
       },
+    });
+
+    return this.prisma.user.findFirst({
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        name: true,
+        phone: true,
+        address: true,
+        role: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        office: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        student: {
+          select: {
+            id: true,
+            identityNumber: true,
+            birthDate: true,
+            gender: true
+          }
+        },
+        teacher: {
+          select: {
+            id: true,
+            identityNumber: true,
+            birthDate: true,
+            gender: true
+          }
+        }
+      },
+      where: { id },
     });
   }
 
