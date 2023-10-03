@@ -33,6 +33,8 @@ export class CourseCategoriesService {
       select: {
         id: true,
         name: true,
+        image: true,
+        createdAt: true
       },
       where: {
         isActive: true
