@@ -207,14 +207,23 @@ export class CoursesService {
         throw new BadRequestException('Empty HTML template content');
       }
 
-      const inputDate = new Date(course.schedule);
-      const scheduleDate = format(inputDate, 'dd MMMM yyyy',{ locale: idLocale });
+      let courseDate = null;
+      if (course.schedule[0]) {
+        const startDate = format(new Date(course.schedule[0]), 'dd MMMM yyyy',{ locale: idLocale });
+        courseDate = startDate.toString();
+      }
+
+      if (course.schedule[1]) {
+        const endDate = format(new Date(course.schedule[1]), 'dd MMMM yyyy',{ locale: idLocale });
+        courseDate = courseDate + ' s/d ' + endDate.toString();
+      }
+
       const releaseDate = format(new Date(), 'dd MMMM yyyy',{ locale: idLocale });
       let nikOrNibVal = null;
       let teacherOrCompany = null;
       
       template = template.replace(/{title}/g, '<b>'+course.name.toUpperCase()+'</b>');
-      template = template.replace('{course_date}', scheduleDate);
+      template = template.replace('{course_date}', courseDate);
       template = template.replace('{release_date}', releaseDate);
       if (course.place) {
         template = template.replace('{place}', course.place.name);

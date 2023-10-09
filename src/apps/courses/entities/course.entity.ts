@@ -30,7 +30,7 @@ export class CourseEntity implements Course {
   studentRequirement: string;
 
   @ApiProperty()
-  schedule: Date;
+  schedule: Date[]
 
   @ApiProperty()
   stateMentLetterFile: string;

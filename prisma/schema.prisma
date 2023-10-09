@@ -207,7 +207,7 @@ model Course {
   description         String?  @db.Text
   type                String?  @db.VarChar(100)
   studentRequirement  String?  @db.Text
-  schedule            DateTime
+  schedule            DateTime[]
   stateMentLetterFile String?  @db.VarChar(255)
   isActive            Boolean  @default(true)
   rating              Float?   @default(0)
