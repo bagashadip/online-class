@@ -228,12 +228,16 @@ export class CoursesService {
 
       if (!isOrganization) {
         nikOrNibVal = course.teacher.identityNumber;
-        const teacher = this.prisma.teacher.findUnique({
+        const teacher = await this.prisma.teacher.findUnique({
           where: {
             id: course.teacherId
           },
           include: {
-            user: true
+            user: {
+              select: {
+                name: true
+              }
+            }
           }
         });
 
