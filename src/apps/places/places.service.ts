@@ -13,7 +13,7 @@ export class PlacesService {
   ) {}
 
   async create(createPlaceDto: CreatePlaceDto) {
-    createPlaceDto.isActive = false;
+    createPlaceDto.isActive = true;
     return this.prisma.place.create({
       data: {
         ...createPlaceDto
