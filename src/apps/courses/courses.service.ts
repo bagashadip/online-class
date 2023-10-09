@@ -27,7 +27,7 @@ export class CoursesService {
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
         searchableColumn: ['id', 'name', 'phone', 'address', 'status'],
-        filterableColumn: ['id', 'name', 'phone', 'status', 'teacherId']
+        filterableColumn: ['id', 'name', 'phone', 'status', 'teacherId', 'courseStatusId']
       },
       {
         ...params,
