@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   BadRequestException,
+  Res,
 } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -29,6 +30,7 @@ import {
 import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { ChangeStatusCourseDto } from './dto/change-status-course.dto';
+import { Response } from 'express';
 
 @Controller('course-management')
 @ApiTags('Course Management')
@@ -100,5 +102,17 @@ export class CoursesController {
   @ApiCreatedResponse({ type: CourseEntity})
   changeStatus(@Param('id') id: string, @Body() changeStatusCourseDto: ChangeStatusCourseDto) {
     return this.coursesService.changeStatus(id, changeStatusCourseDto); 
+  }
+
+  @Get('download-surat-tugas/:id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'course-management:courses'])
+  async downloadSuratTugas(@Param('id') id: string, @Res() res: Response){
+    const buffer = await this.coursesService.generateSuratTugas(id);
+    res.setHeader('Content-Disposition', 'attachment; filename="surat-tugas.docx"');
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    
+    res.end(buffer);
+
   }
 }

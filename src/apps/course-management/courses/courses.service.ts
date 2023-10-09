@@ -5,6 +5,11 @@ import { UpdateCourseDto } from './dto/update-course.dto';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 import { ChangeStatusCourseDto } from './dto/change-status-course.dto';
+import { join } from 'path';
+import HTMLtoDOCX from "html-to-docx";
+import { promises as fs } from 'fs';
+import { format } from 'date-fns';
+import idLocale from 'date-fns/locale/id';
 
 @Injectable()
 export class CoursesService {
@@ -166,5 +171,90 @@ export class CoursesService {
           changeStatusCourseDto.status,
       };
     }
+  }
+
+  async generateSuratTugas(id: string): Promise<Buffer> {
+    try {
+      const course = await this.prisma.course.findUnique({
+        where: { id },
+        include: {
+          place: {
+            select: {
+              id: true,
+              name: true
+            }
+          },
+          teacher: {
+            select: {
+              id: true,
+              identityNumber: true,
+            }
+          },
+        }
+      });
+
+      if (!course) {
+        throw new BadRequestException('Course not found');
+      }
+      
+      if (course.courseStatusId !== 'verified_by_head') {
+        throw new BadRequestException('Course should be verified by Head for generating Surat Tugas.');
+      }
+
+      const templatePath = join(__dirname, '../../../../', '../assets/templates/surat-tugas.html');
+      let template = await fs.readFile(templatePath, 'utf8');
+      if (!template) {
+        throw new BadRequestException('Empty HTML template content');
+      }
+
+      const inputDate = new Date(course.schedule);
+      const scheduleDate = format(inputDate, 'dd MMMM yyyy',{ locale: idLocale });
+      const releaseDate = format(new Date(), 'dd MMMM yyyy',{ locale: idLocale });
+      let nikOrNibVal = null;
+      let teacherOrCompany = null;
+      
+      template = template.replace(/{title}/g, '<b>'+course.name.toUpperCase()+'</b>');
+      template = template.replace('{course_date}', scheduleDate);
+      template = template.replace('{release_date}', releaseDate);
+      if (course.place) {
+        template = template.replace('{place}', course.place.name);
+      }
+      
+      const isOrganization = await this.prisma.teacherOrganization.findFirst({
+        where: {
+          teacherId: course.teacherId
+        }
+      });
+
+      if (!isOrganization) {
+        nikOrNibVal = course.teacher.identityNumber;
+        const teacher = this.prisma.teacher.findUnique({
+          where: {
+            id: course.teacherId
+          },
+          include: {
+            user: true
+          }
+        });
+
+        if (!teacher) {
+          teacherOrCompany = 'NOT FOUND';
+        } else {
+          teacherOrCompany = teacher.user.name;
+        }
+      } else {
+        nikOrNibVal = isOrganization.nib;
+        teacherOrCompany = isOrganization.companyName;
+      }
+      template = template.replace('{nik_or_nib_val}', nikOrNibVal)
+      template = template.replace('{nik_or_nib}', isOrganization ? 'NIB' : 'NIK');
+      template = template.replace('{individu_or_company}', teacherOrCompany);
+
+      const { buffer } = await HTMLtoDOCX(template);
+      return Buffer.from(buffer);
+    } catch (error) {
+      throw new BadRequestException(`${error.message}`);
+    }
+
   }
 }
