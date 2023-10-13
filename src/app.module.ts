@@ -24,6 +24,7 @@ import { DocumentationsModule } from './apps/documentations/documentations.modul
 import { TeacherCoursesModule } from './apps/courses/teacher-courses.module';
 import { CourseStudentsModule } from './apps/course-students/course-students.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { DocumentationManagementModule } from './apps/documentation-management/documentations/documentation-management.module';
 import { join } from 'path'; 
 
 @Module({
@@ -56,7 +57,8 @@ import { join } from 'path';
     PublicApiModule,
     DocumentationsModule,
     TeacherCoursesModule,
-    CourseStudentsModule
+    CourseStudentsModule,
+    DocumentationManagementModule
   ],
   controllers: [AppController],
   providers: [AppService],
