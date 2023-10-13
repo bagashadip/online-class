@@ -15,7 +15,7 @@ export class PublicApiService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT c."id", c."name", cc."name" as "courseCategory", cc."image", u."name" as "teacherName", c."description", p."name" as "placeName", c."type" as "classType", cs."name" as "status", cc."id" as "categoryId", c."schedule", c."isActive", c."createdAt" FROM courses c
+      SELECT c."id", c."name", c."courseStatusId", cc."name" as "courseCategory", cc."image", u."name" as "teacherName", c."description", p."name" as "placeName", c."type" as "classType", cs."name" as "status", cc."id" as "categoryId", c."schedule", c."isActive", c."createdAt" FROM courses c
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
       JOIN course_statuses cs on cs."id" = c."courseStatusId"
       JOIN places p on p."id" = c."placeId"
@@ -24,7 +24,7 @@ export class PublicApiService {
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
         searchableColumn: ['name', 'phone', 'status', 'courseCategory'],
-        filterableColumn: ['isActive', 'schedule'],
+        filterableColumn: ['isActive', 'schedule', 'courseStatusId', 'courseCategoryId', 'type'],
       },
       {
         ...params,
