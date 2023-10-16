@@ -195,4 +195,21 @@ export const APPLICATIONS: Application[] = [
       }
     ]
   },
+  {
+    id: 'documentation-management',
+    name: 'Documentation Management',
+    description: 'Documentation Management',
+    modules: [
+      {
+        id: 'documentations',
+        name: 'Documentations',
+        ability: [
+          Permissions.CREATE,
+          Permissions.READ,
+          Permissions.UPDATE,
+          Permissions.DELETE
+        ],
+      },
+    ]
+  },
 ];
