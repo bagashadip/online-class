@@ -190,6 +190,7 @@ CREATE TABLE "courses" (
     "rating" DOUBLE PRECISION DEFAULT 0,
     "capacity" INTEGER DEFAULT 0,
     "syllabus_file" TEXT,
+    "assignmentLetter" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

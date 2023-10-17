@@ -30,6 +30,9 @@ const operator = {
   notBetween: 'NOT BETWEEN',
   isNull: 'IS NULL',
   isNotNull: 'IS NOT NULL',
+  ade: '=',
+  ada: '<',
+  adb: '>',
 };
 
 export interface DataTableFilterDateBetween {
@@ -338,7 +341,23 @@ export class DataTableService {
             }'`,
           );
           continue;
-        } else if (
+        } else if (['ade'].includes(op) && typeof value === 'string') {
+          filterArrQuery.push(
+            `'${value}'::DATE ${operator[op]} ALL(SELECT unnest(${this.parseColumn(column)})::DATE)`
+          );
+          continue;
+        } else if (['ada'].includes(op) && typeof value === 'string') {
+          filterArrQuery.push(
+            `'${value}'::DATE ${operator[op]} ALL(SELECT unnest(${this.parseColumn(column)})::DATE)`
+          );
+          continue;
+        } else if (['adb'].includes(op) && typeof value === 'string') {
+          filterArrQuery.push(
+            `'${value}'::DATE ${operator[op]} ALL(SELECT unnest(${this.parseColumn(column)})::DATE)`
+          );
+          continue;
+        }
+        else if (
           ['like', 'notLike', 'iLike', 'notILike'].includes(op) &&
           typeof value === 'string'
         ) {

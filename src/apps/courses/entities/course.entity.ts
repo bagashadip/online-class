@@ -47,6 +47,9 @@ export class CourseEntity implements Course {
   @ApiProperty()
   syllabus_file: string;
 
+  @ApiProperty()
+  assignmentletter: string;
+
   createdAt: Date;
 
   updatedAt: Date;
