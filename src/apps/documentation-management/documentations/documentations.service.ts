@@ -16,9 +16,16 @@ export class DocumentationsService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT d."id", d."courseId", d."mediaFile", d."material", d."status", d."createdAt" FROM documentations d`,
+      SELECT d."id", d."courseId", c."name" as "courseName", c."type" as "courseType", c."schedule" as "courseSchedule", 
+      d."mediaFile", d."material", d."status", p."name" as "placeName", u."name" as "teacherName", d."createdAt" 
+      FROM documentations d
+      JOIN courses c ON c."id" = d."courseId"
+      JOIN teachers t ON t."id" = c."teacherId"
+      JOIN places p ON p."id" = c."placeId"
+      JOIN users u ON u."id" = t."userId"
+      `,
       {
-        orderableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
+        orderableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status', 'createdAt'],
         searchableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
       },
       {
@@ -30,11 +37,21 @@ export class DocumentationsService {
   }
 
   async findOne(id: string) {
-    const course = await this.prisma.documentation.findUnique({ where: { id } });
-    if (!course) {
-      throw new BadRequestException('Course not found');
+    const documentation = await this.prisma.$queryRaw`
+      SELECT d."id", d."courseId", c."name" as "courseName", c."type" as "courseType", c."schedule" as "courseSchedule", 
+      d."mediaFile", d."material", d."status", p."name" as "placeName", u."name" as "teacherName", d."createdAt" 
+      FROM documentations d
+      JOIN courses c ON c."id" = d."courseId"
+      JOIN teachers t ON t."id" = c."teacherId"
+      JOIN places p ON p."id" = c."placeId"
+      JOIN users u ON u."id" = t."userId"
+      WHERE d."id" = CAST(${id} AS UUID)
+    `;
+    
+    if (!documentation) {
+      throw new BadRequestException('Documentation not found');
     }
-    return course;
+    return documentation[0];
   }
   
   async create(createDocumentationDto: CreateDocumentationDto) {

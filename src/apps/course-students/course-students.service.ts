@@ -50,13 +50,21 @@ export class CourseStudentsService {
   }
 
   async findOne(id: string) {
-    const courseStudent = await this.prisma.courseStudent.findUnique({
-      where: { id },
-    });
+    const courseStudent = await this.prisma.$queryRaw`
+      SELECT cs."id", cs."courseId", c."name" as "courseName", cs."studentId", u."name" as "studentName",
+      cs."status", cs."additionalDocument", cs."createdAt"
+      FROM course_students cs
+      JOIN courses c ON c."id" = cs."courseId"
+      JOIN students s ON s."id" = cs."studentId"
+      JOIN users u ON u."id" = s."userId"
+      WHERE cs."id" = CAST(${id} AS UUID)
+    `;
+    
     if (!courseStudent) {
-      throw new BadRequestException('Course student not found');
+      throw new BadRequestException('Course not found');
     }
-    return courseStudent;
+    
+    return courseStudent[0];
   }
 
   async create(createCourseStudentDto: CreateCourseStudentDto) {
