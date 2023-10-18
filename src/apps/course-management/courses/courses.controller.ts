@@ -10,6 +10,7 @@ import {
   UseGuards,
   BadRequestException,
   Res,
+  Request
 } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -114,5 +115,17 @@ export class CoursesController {
     
     res.end(buffer);
 
+  }
+
+  @Get('download-certificate/:id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async downloadCertificate(@Request() req, @Res() res: Response, @Param('id') courseId: string) {
+    const pdfBuffer = await this.coursesService.generateCertificate(req.user.id, courseId);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename=certificate.pdf');
+
+    res.end(pdfBuffer);
+    
   }
 }

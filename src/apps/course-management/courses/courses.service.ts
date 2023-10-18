@@ -10,6 +10,8 @@ import HTMLtoDOCX from "html-to-docx";
 import { promises as fs } from 'fs';
 import { format } from 'date-fns';
 import idLocale from 'date-fns/locale/id';
+import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import fontkit  from 'fontkit';
 
 @Injectable()
 export class CoursesService {
@@ -269,5 +271,280 @@ export class CoursesService {
       throw new BadRequestException(`${error.message}`);
     }
 
+  }
+
+  async generateCertificate(userId: string, courseId: string) {
+    const user = await this.prisma.$queryRaw`
+      SELECT u."id", t."id" as "teacherId", u."name", tor."companyName", t."registerType"
+      FROM users u
+      JOIN teachers t ON t."userId" = u."id"
+      LEFT JOIN teacher_organizations tor ON tor."teacherId" = t."id"
+      WHERE u."id" = CAST(${userId} AS UUID)
+    `;
+    
+    if (!user) {
+      throw new BadRequestException('Teacher not found');
+    }
+
+    const teacherId = user[0].teacherId;
+    const registerType = user[0].registerType;
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseId, teacherId: teacherId}
+    });
+
+    if (!course) {
+      throw new BadRequestException('Course not found');
+    }
+    
+    if (course.courseStatusId !== 'verified_by_head') {
+      throw new BadRequestException('Course status must be verified by the head')
+    }
+    
+    const schedule = course.schedule;
+    const dateObjects = schedule.map((date) => new Date(date));
+
+    // Find the maximum date
+    const courseDate = new Date(Math.max.apply(null, dateObjects));
+    if (new Date() < courseDate) {
+      throw new BadRequestException('The certificate cannot be downloaded yet');
+    }
+
+    // Create a new pdf document
+    const pdfDoc = await PDFDocument.create();
+    const page = pdfDoc.addPage([600, 400]);
+    const { width, height } = page.getSize();
+    pdfDoc.registerFontkit(fontkit);
+
+    // Load a custom font (you can also use standard fonts)
+    const cookieRegularPath = join(__dirname, '../../../../', '../assets/certificate/fonts/Cookie-Regular.ttf');
+    const cookieRegularBytes = await fs.readFile(cookieRegularPath);
+    const cookieRegularFont = await pdfDoc.embedFont(cookieRegularBytes);
+
+    const circularStdBookPath = join(__dirname, '../../../../', '../assets/certificate/fonts/CircularStd-Book.otf');
+    const circularStdBookBytes = await fs.readFile(circularStdBookPath);
+    const circularStdBookFont = await pdfDoc.embedFont(circularStdBookBytes);
+
+    const circularStdBoldPath = join(__dirname, '../../../../', '../assets/certificate/fonts/CircularStd-Bold.otf');
+    const circularStdBoldBytes = await fs.readFile(circularStdBoldPath);
+    const circularStdBoldFont = await pdfDoc.embedFont(circularStdBoldBytes);
+
+    const circularStdBlackPath = join(__dirname, '../../../../', '../assets/certificate/fonts/CircularStd-Black.otf');
+    const circularStdBlackBytes = await fs.readFile(circularStdBlackPath);
+    const circularStdBlackFont = await pdfDoc.embedFont(circularStdBlackBytes);
+
+    // Load an image to use as the background
+    const backgroundPath = join(__dirname, '../../../../', '../assets/certificate/background.png');
+    const backgroundImageBytes = await fs.readFile(backgroundPath);
+
+    const dkiPath = join(__dirname, '../../../../', '../assets/certificate/dki-logo.png');
+    const dkiImageBytes = await fs.readFile(dkiPath);
+
+    const jscPath = join(__dirname, '../../../../', '../assets/certificate/jsc-logo.png');
+    const jscImageBytes = await fs.readFile(jscPath);
+
+    const barcodePath = join(__dirname, '../../../../', '../assets/certificate/barcode.png');
+    const barcodeImageBytes = await fs.readFile(barcodePath);
+
+    const bottomLeftPath = join(__dirname, '../../../../', '../assets/certificate/bottom-left.png');
+    const bottomLeftImageBytes = await fs.readFile(bottomLeftPath);
+
+    const bottomRightPath = join(__dirname, '../../../../', '../assets/certificate/bottom-right.png');
+    const bottomRightImageBytes = await fs.readFile(bottomRightPath);
+
+    const backgroundImage = await pdfDoc.embedPng(backgroundImageBytes);
+    const dkiImage = await pdfDoc.embedPng(dkiImageBytes);
+    const jscImage = await pdfDoc.embedPng(jscImageBytes);
+    const barcodeImage = await pdfDoc.embedPng(barcodeImageBytes);
+    const bottomLeftImage = await pdfDoc.embedPng(bottomLeftImageBytes);
+    const bottomRightImage = await pdfDoc.embedPng(bottomRightImageBytes);
+
+    // Add the background image to the page
+    page.drawImage(backgroundImage, {
+      x: 0,
+      y: 0,
+      width,
+      height,
+    });
+
+    // Add the DKI Logo image to the page
+    page.drawImage(dkiImage, {
+      x: 20,
+      y: height - 10 - 45,
+      width: 35,
+      height: 40,
+    });
+
+    // Add jsc logo on top right
+    page.drawImage(jscImage, {
+      x: width - 15 - 60,
+      y: height - 15 - 50,
+      width: 67,
+      height: 60,
+    });
+
+    // Add logo on bottom left
+    page.drawImage(bottomLeftImage, {
+      x: 0,
+      y: 0,
+      width: 120,
+      height: 120,
+    });
+
+    // Add logo on bottom right
+    page.drawImage(bottomRightImage, {
+      x: width - 0 - 120,
+      y: 0,
+      width: 120,
+      height: 120,
+    });
+
+    // Add Sertifikat text
+    page.drawText('Sertifikat', {
+      x: (width - cookieRegularFont.widthOfTextAtSize('Sertifikat', 32)) / 2,
+      y: height - 45 - 32,
+      size: 32,
+      font: cookieRegularFont,
+      color: rgb(7 / 255, 39 / 255, 97 / 255),
+      rotate: degrees(0),
+    });
+
+    // Add Diberikan Kepada text
+    page.drawText('Diberikan Kepada:', {
+      x: (width - circularStdBookFont.widthOfTextAtSize('Diberikan Kepada:', 11)) / 2,
+      y: height - 100 - 11,
+      size: 11,
+      font: circularStdBookFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    // Add Name text
+    const certName = registerType === 'individu' ? user[0].name : user[0].companyName;
+    page.drawText(certName, {
+      x: (width - cookieRegularFont.widthOfTextAtSize(certName, 37)) / 2,
+      y: height - 110 - 37,
+      size: 37,
+      font: cookieRegularFont,
+      color: rgb(3 / 255, 85 / 255, 187 / 255),
+      rotate: degrees(0),
+    });
+
+    // Draw a horizontal line at the top-center with custom color and size
+    const lineWidth = 1.5;
+    const lineColor = rgb(3 / 255, 41 / 255, 101 / 255);
+    const lineY = height - 140 - 20;
+
+    page.drawLine({
+      start: { x: 130, y: lineY },
+      end: { x: width - 130, y: lineY },
+      thickness: lineWidth,
+      color: lineColor,
+    });
+
+    // Add detail text
+    page.drawText('atas partisipasinya sebagai ', {
+      x: (width - circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai Pemateri', 14)) / 2,
+      y: height - 180 - 14,
+      size: 14,
+      font: circularStdBookFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+
+    // Draw the "Pemateri" part with the custom font
+    const textX = (width - circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai Pemateri', 14)) / 2;
+    page.drawText('Pemateri', {
+      x: textX + circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai ', 14),
+      y: height - 180 - 14,
+      size: 14,
+      font: circularStdBlackFont,
+      color: rgb(73 / 255, 183 / 255, 255 / 255),
+      rotate: degrees(0),
+    });
+
+    // Add detail text
+    page.drawText('untuk program ', {
+      x: (width - circularStdBookFont.widthOfTextAtSize('untuk program Kelas Bersama Jakarta Smart City', 14)) / 2,
+      y: height - 200 - 14,
+      size: 14,
+      font: circularStdBookFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    // custom font for Kelas Bersama Jakarta Smart City
+    const textXkBJsc = (width - circularStdBookFont.widthOfTextAtSize('untuk program Kelas Bersama Jakarta Smart City', 14)) / 2;
+    page.drawText('Kelas Bersama Jakarta Smart City', {
+      x: textXkBJsc + circularStdBookFont.widthOfTextAtSize('untuk program ', 14),
+      y: height - 200 - 14,
+      size: 14,
+      font: circularStdBlackFont,
+      color: rgb(3 / 255, 85 / 255, 187 / 255),
+      rotate: degrees(0),
+    });
+
+    // Add detail text
+    const certClassName = course.name;
+    page.drawText('di sesi kelas ', {
+      x: (width - circularStdBookFont.widthOfTextAtSize(`${'di sesi kelas'} ${certClassName}`, 14)) / 2,
+      y: height - 220 - 14,
+      size: 14,
+      font: circularStdBookFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    // custom font for nama kelas
+    const textNamaKelas = (width - circularStdBookFont.widthOfTextAtSize(`${'di sesi kelas'} ${certClassName}`, 14)) / 2;
+    page.drawText(certClassName, {
+      x: textNamaKelas + circularStdBookFont.widthOfTextAtSize('di sesi kelas ', 14),
+      y: height - 220 - 14,
+      size: 14,
+      font: circularStdBlackFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    // Add detail text
+    const releaseDate = format(new Date(courseDate), 'dd MMMM yyyy',{ locale: idLocale });
+    page.drawText('Jakarta, ' + releaseDate, {
+      x: (width - circularStdBoldFont.widthOfTextAtSize('Jakarta, '  + releaseDate, 11)) / 2,
+      y: height - 265 - 11,
+      size: 11,
+      font: circularStdBoldFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    page.drawText('Kepala BLUD Jakarta Smart City', {
+      x: (width - circularStdBoldFont.widthOfTextAtSize('Kepala BLUD Jakarta Smart City', 11)) / 2,
+      y: height - 280 - 11,
+      size: 11,
+      font: circularStdBoldFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    // Add barcode on top right
+    page.drawImage(barcodeImage, {
+      x: (width - 55) / 2,
+      y: height - 300 - 55, 
+      width: 55,
+      height: 55,
+    });
+
+    // Yudhis
+    page.drawText('Yudhistira Nugraha, DPhil', {
+      x: (width - circularStdBoldFont.widthOfTextAtSize('Yudhistira Nugraha, DPhil', 11)) / 2,
+      y: height - 360 - 11,
+      size: 11,
+      font: circularStdBoldFont,
+      color: rgb(10 / 255, 35 / 255, 109 / 255),
+      rotate: degrees(0),
+    });
+
+    const pdfBytes = await pdfDoc.save();
+    return pdfBytes;
   }
 }
