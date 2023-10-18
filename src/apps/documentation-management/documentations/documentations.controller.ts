@@ -37,7 +37,7 @@ export class DocumentationsController {
 
   @Get('documentation/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.READ, 'documentations:documentations'])
+  @CheckPermissions([Permissions.READ, 'documentation-management:documentations'])
   @ApiOkResponse({ type: DocumentationEntity })
   findOne(@Param('id') id: string) {
     return this.documentationsService.findOne(id);
@@ -45,7 +45,7 @@ export class DocumentationsController {
 
   @Post('documentation')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'documentations:documentations'])
+  @CheckPermissions([Permissions.CREATE, 'documentation-management:documentations'])
   @ApiCreatedResponse({ type: DocumentationEntity })
   create(@Body() createDocumentationDto: CreateDocumentationDto) {
     return this.documentationsService.create(createDocumentationDto);
@@ -53,7 +53,7 @@ export class DocumentationsController {
 
   @Patch('documentation/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.UPDATE, 'documentations:documentations'])
+  @CheckPermissions([Permissions.UPDATE, 'documentation-management:documentations'])
   @ApiOkResponse({ type: DocumentationEntity })
   update(@Param('id') id: string, @Body() updateDocumentationDto: UpdateDocumentationDto) {
     return this.documentationsService.update(id, updateDocumentationDto);
@@ -61,7 +61,7 @@ export class DocumentationsController {
 
   @Delete('documentation/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.DELETE, 'documentations:documentations'])
+  @CheckPermissions([Permissions.DELETE, 'documentation-management:documentations'])
   @ApiOkResponse({ type: DocumentationEntity })
   remove(@Param('id') id: string) {
     return this.documentationsService.remove(id);
@@ -69,7 +69,7 @@ export class DocumentationsController {
 
   @Patch('documentation/change-status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.UPDATE, 'documentations:documentations'])
+  @CheckPermissions([Permissions.UPDATE, 'documentation-management:documentations'])
   @ApiCreatedResponse({ type: DocumentationEntity})
   changeStatus(@Param('id') id: string, @Body() changeStatusDocumentationDto: ChangeStatusDocumentationDto) {
     return this.documentationsService.changeStatus(id, changeStatusDocumentationDto); 
