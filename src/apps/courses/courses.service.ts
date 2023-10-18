@@ -108,12 +108,12 @@ export class CoursesService {
 
   async update(id: string, updateCourseDto: UpdateCourseDto) {
     const courseIsExists = await this.prisma.course.findFirst({
-      where: { id: updateCourseDto.id, NOT: { id } },
+      where: { id: id },
     });
 
-    if (courseIsExists) {
+    if (!courseIsExists) {
       throw new BadRequestException(
-        'Course ' + updateCourseDto.id + ' already exists',
+        'Course not found',
       );
     }
 
