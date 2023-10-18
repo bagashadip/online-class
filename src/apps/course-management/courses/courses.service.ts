@@ -25,7 +25,7 @@ export class CoursesService {
       u."name" as "teacherName", c."placeId", p."name" as "placeName", 
       cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile",
       d."id" as "documentId", d."mediaFile" as "documentMediaFile", d."material" as "documentMaterial", d."status" as "documentStatus",
-      c."isActive", c."rating", c."capacity", c."syllabus_file", c."assignmentletter", c."createdAt", c."updatedAt"
+      c."isActive", c."rating", c."capacity", c."syllabus_file", c."assignmentLetter", c."createdAt", c."updatedAt"
       FROM courses c
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
       JOIN course_statuses cs on cs."id" = c."courseStatusId"
@@ -52,7 +52,7 @@ export class CoursesService {
       u."name" as "teacherName", c."placeId", p."name" as "placeName",
       cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile",
       d."id" as "documentId", d."mediaFile" as "documentMediaFile", d."material" as "documentMaterial", d."status" as "documentStatus",
-      c."isActive", c."rating", c."capacity", c."syllabus_file", c."assignmentletter", c."createdAt", c."updatedAt"
+      c."isActive", c."rating", c."capacity", c."syllabus_file", c."assignmentLetter", c."createdAt", c."updatedAt"
       FROM courses c 
       JOIN course_statuses cs ON cs."id" = c."courseStatusId"
       JOIN course_categories cc ON cc."id" = c."courseCategoryId"
