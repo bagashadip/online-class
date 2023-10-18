@@ -27,7 +27,8 @@ export class PlacesService {
       SELECT p."id", p."name", p."capacity", p."address", p."type", p."facility", p."otherFacility", p."isActive", p."picture", p."availableTime", p."createdAt" FROM places p`,
       {
         orderableColumn: ['id', 'name', 'capacity', 'address', 'type', 'facility', 'otherFacility', 'isActive', 'picture', 'createdAt'],
-        searchableColumn: ['id', 'name', 'capacity', 'address', 'type', 'facility', 'otherFacility', 'isActive', 'picture']
+        searchableColumn: ['id', 'name', 'capacity', 'address', 'type', 'facility', 'otherFacility', 'isActive', 'picture'],
+        filterableColumn: ['isActive']
       },
       {
         ...params
