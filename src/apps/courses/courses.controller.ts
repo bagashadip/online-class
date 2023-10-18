@@ -9,6 +9,8 @@ import {
   Query,
   UseGuards,
   BadRequestException,
+  Request,
+  Res,
 } from '@nestjs/common';
 import { CoursesService } from './courses.service';
 import { CreateCourseDto } from './dto/create-course.dto';
@@ -28,6 +30,7 @@ import {
 } from '@utils/casl/permissions.guard';
 import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { Response } from 'express';
 
 @Controller('courses')
 @ApiTags('Courses')
@@ -91,6 +94,19 @@ export class CoursesController {
   @ApiOkResponse({ type: CourseEntity })
   remove(@Param('id') id: string) {
     return this.coursesService.remove(id);
+  }
+
+  @Get('download-certificate/:id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'courses:courses'])
+  async downloadCertificate(@Request() req, @Res() res: Response, @Param('id') courseId: string) {
+    const pdfBuffer = await this.coursesService.generateCertificate(req.user.id, courseId);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename=certificate.pdf');
+
+    res.end(pdfBuffer);
+    
   }
 
 }
