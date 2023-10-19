@@ -16,6 +16,9 @@ export class CourseStudentEntity implements CourseStudent {
 
     @ApiProperty()
     additionalDocument: string;
+
+    @ApiProperty()
+    rating: number;
     
     createdAt: Date;
     updatedAt: Date;

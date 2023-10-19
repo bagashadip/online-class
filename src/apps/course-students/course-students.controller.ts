@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Request } from '@nestjs/common';
 import { CourseStudentsService } from './course-students.service';
 import { CreateCourseStudentDto } from './dto/create-course-student.dto';
 import { UpdateCourseStudentDto } from './dto/update-course-student.dto';
@@ -8,6 +8,7 @@ import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPat
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { CourseStudentEntity } from './entities/course-student.entity';
 import { ChangeStatusDto } from './dto/change-status.dto';
+import { UpdateRatingDto } from './dto/update-rating.dto';
 
 @Controller('course-students')
 @ApiTags('Course Students')
@@ -73,5 +74,13 @@ export class CourseStudentsController {
   @ApiCreatedResponse({ type: CourseStudentEntity})
   changeStatus(@Param('id') id: string, @Body() changeStatusDto: ChangeStatusDto) {
     return this.courseStudentsService.changeStatus(id, changeStatusDto); 
+  }
+
+  @Patch('update-rating/:id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.UPDATE, 'course-students:course-students'])
+  @ApiCreatedResponse({ type: CourseStudentEntity })
+  updateRating(@Param('id') courseId: string, @Request() req, @Body() updateRatingDto: UpdateRatingDto) {
+    return this.courseStudentsService.updateRating(req.user.id, courseId, updateRatingDto);
   }
 }

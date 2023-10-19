@@ -204,6 +204,7 @@ CREATE TABLE "course_students" (
     "studentId" UUID NOT NULL,
     "status" VARCHAR(100),
     "additionalDocument" TEXT,
+    "rating" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 

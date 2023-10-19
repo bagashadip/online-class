@@ -6,6 +6,7 @@ import { DataTableService } from '@/utils/datatable/datatable.service';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { ChangeStatusCourseDto } from '../course-management/courses/dto/change-status-course.dto';
 import { ChangeStatusDto } from './dto/change-status.dto';
+import { UpdateRatingDto } from './dto/update-rating.dto';
 
 @Injectable()
 export class CourseStudentsService {
@@ -19,7 +20,7 @@ export class CourseStudentsService {
       `
       SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName",
       cs."studentId", u."name" as "studentName",
-      cs."additionalDocument", cs."status" as "courseStatus",
+      cs."additionalDocument", cs."status" as "courseStatus", cs."rating",
       cs."createdAt" 
       FROM course_students cs
       JOIN courses c on c."id" = cs."courseId"
@@ -52,7 +53,7 @@ export class CourseStudentsService {
   async findOne(id: string) {
     const courseStudent = await this.prisma.$queryRaw`
       SELECT cs."id", cs."courseId", c."name" as "courseName", cs."studentId", u."name" as "studentName",
-      cs."status", cs."additionalDocument", cs."createdAt"
+      cs."status", cs."additionalDocument", cs."rating", cs."createdAt"
       FROM course_students cs
       JOIN courses c ON c."id" = cs."courseId"
       JOIN students s ON s."id" = cs."studentId"
@@ -73,7 +74,7 @@ export class CourseStudentsService {
     });
 
     if (!course) {
-      throw new BadRequestException('Course no found');
+      throw new BadRequestException('Course not found');
     }
 
     const student = await this.prisma.student.findFirst({
@@ -82,6 +83,17 @@ export class CourseStudentsService {
 
     if (!student) {
       throw new BadRequestException('Student not found');
+    }
+
+    const isRegisteredCourse = await this.prisma.courseStudent.findFirst({
+      where: {
+        courseId: createCourseStudentDto.courseId,
+        studentId: createCourseStudentDto.studentId
+      }
+    });
+
+    if (isRegisteredCourse) {
+      throw new BadRequestException('You are registered in this class.')
     }
     
     return this.prisma.courseStudent.create({
@@ -139,6 +151,75 @@ export class CourseStudentsService {
         status: 1,
         message: 'Status status has been updated to ' + changeStatusDto.status,
       };
+    }
+  }
+
+  async updateRating(userId: string, courseId: string, updateRatingDto: UpdateRatingDto) {
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: userId
+      },
+      include: {
+        student: true
+      }
+    });
+
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    const courseStudent = await this.prisma.courseStudent.findFirst({
+      where: {
+        studentId: user.student.id,
+        courseId: courseId
+      }
+    });
+
+    if (!courseStudent) {
+      throw new BadRequestException('Course not found.');
+    }
+    
+    const courseStudentUpddate = await this.prisma.courseStudent.update({
+      where: {
+        id: courseStudent.id,
+      },
+      data: {
+        rating: updateRatingDto.rating,
+      },
+    });
+
+    if (courseStudentUpddate) {
+      const course = await this.prisma.course.findFirst({
+        where: {
+          id: courseId
+        }
+      });
+
+      const ratingAvg = await this.prisma.courseStudent.aggregate({
+        _avg: {
+          rating: true
+        },
+        where: {
+          courseId: courseId,
+          rating: {
+            not: 0
+          }
+        }
+      });
+
+      const updateCourseRating = await this.prisma.course.update({
+        where: {
+          id: courseId
+        },
+        data: {
+          rating: ratingAvg._avg.rating
+        }
+      });
+
+      return {
+        message: 'Course rating updated.',
+        statusCode: 200
+      }
     }
   }
 }
