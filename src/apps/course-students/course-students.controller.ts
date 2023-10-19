@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query, Request, Res } from '@nestjs/common';
 import { CourseStudentsService } from './course-students.service';
 import { CreateCourseStudentDto } from './dto/create-course-student.dto';
 import { UpdateCourseStudentDto } from './dto/update-course-student.dto';
@@ -9,6 +9,7 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { CourseStudentEntity } from './entities/course-student.entity';
 import { ChangeStatusDto } from './dto/change-status.dto';
 import { UpdateRatingDto } from './dto/update-rating.dto';
+import { Response } from 'express';
 
 @Controller('course-students')
 @ApiTags('Course Students')
@@ -82,5 +83,18 @@ export class CourseStudentsController {
   @ApiCreatedResponse({ type: CourseStudentEntity })
   updateRating(@Param('id') courseId: string, @Request() req, @Body() updateRatingDto: UpdateRatingDto) {
     return this.courseStudentsService.updateRating(req.user.id, courseId, updateRatingDto);
+  }
+
+  @Get('download-certificate/:id')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'course-students:course-students'])
+  async downloadCertificate(@Request() req, @Res() res: Response, @Param('id') courseId: string) {
+    const pdfBuffer = await this.courseStudentsService.generateCertificate(req.user.id, courseId);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename=certificate.pdf');
+
+    res.end(pdfBuffer);
+    
   }
 }
