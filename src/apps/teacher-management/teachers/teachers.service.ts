@@ -38,11 +38,10 @@ export class TeachersService {
           'currentJob',
           'cvDocument',
           'status',
-          'registerType'
+          'registerType',
+          'createdAt'
         ],
         searchableColumn: [
-          'id',
-          'userId',
           'name',
           'genre',
           'phone',
