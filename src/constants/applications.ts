@@ -212,4 +212,21 @@ export const APPLICATIONS: Application[] = [
       },
     ]
   },
+  {
+    id: 'students',
+    name: 'Students',
+    description: 'Students',
+    modules: [
+      {
+        id: 'students',
+        name: 'Students',
+        ability: [
+          Permissions.CREATE,
+          Permissions.READ,
+          Permissions.UPDATE,
+          Permissions.DELETE
+        ],
+      },
+    ]
+  },
 ];
