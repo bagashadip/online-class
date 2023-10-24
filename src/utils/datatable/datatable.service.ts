@@ -343,14 +343,6 @@ export class DataTableService {
           continue;
         } else if (['ade'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            // `(SELECT MIN(${column}::timestamp) FROM unnest(${this.parseColumn(column)}) AS ${column}) ${operator[op]} '${value}'::timestamp AND 
-            // '${value}'::timestamp ${operator[op]} (SELECT MAX(${column}::timestamp) FROM unnest(${this.parseColumn(column)}) AS ${column})`
-            // ARRAY[DATE_TRUNC('day', NOW())::timestamp]::timestamp[] @> YourTimestampArray;
-            // `ARRAY[DATE_TRUNC('day', '${value}')::DATE]::DATE[] @> ${this.parseColumn(column)}`
-            // `'${value}'::DATE ${operator[op]} (SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column})`
-            // DATE_TRUNC('day', ANY(schedule)::date) = CURRENT_DATE::date
-            // '2023-08-01'::DATE = ANY(ARRAY(SELECT DATE_TRUNC('day', schedule::DATE) FROM UNNEST(c."schedule") schedule)) 
-            // `DATE_TRUNC('day', ANY(${this.parseColumn(column)})::DATE) ${operator[op]} '${value}'::DATE`
             `'${value}'::DATE ${operator[op]} ANY(ARRAY(SELECT DATE_TRUNC('day', ${column}::DATE) FROM UNNEST(${this.parseColumn(column)}) AS ${column}))`
           );
           continue;
