@@ -24,7 +24,7 @@ export class CourseStudentsService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName",
+      SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName", c."schedule", c."type", c."description",
       cs."studentId", u."name" as "studentName",
       cs."additionalDocument", cs."status" as "courseStatus", cs."rating",
       cs."createdAt" 
@@ -49,6 +49,7 @@ export class CourseStudentsService {
         ],
         filterableColumn: [
           'courseStatus',
+          'schedule'
         ]
       },
       {
