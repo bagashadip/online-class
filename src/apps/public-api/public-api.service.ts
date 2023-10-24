@@ -24,7 +24,7 @@ export class PublicApiService {
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
         searchableColumn: ['name', 'phone', 'status', 'courseCategory'],
-        filterableColumn: ['isActive', 'schedule', 'courseStatusId', 'courseCategoryId', 'classType'],
+        filterableColumn: ['isActive', 'schedule', 'courseStatusId', 'courseCategoryId', 'classType', 'schedule'],
       },
       {
         ...params,
