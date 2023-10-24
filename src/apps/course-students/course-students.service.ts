@@ -21,7 +21,20 @@ export class CourseStudentsService {
     private dataTable: DataTableService,
   ) {}
 
-  findAll(params?: DataTableDto) {
+  async findAll(params?: DataTableDto, userId?: string) {
+
+    let queryWhere = '';
+    const user = await this.prisma.$queryRaw`
+      SELECT u."id", s."id" as "studentId", u."name"
+      FROM users u
+      JOIN students s ON s."userId" = u."id"
+      WHERE u."id" = CAST(${userId} AS UUID)
+    `;
+    
+    if (Array.isArray(user) && user.length !== 0) {
+      queryWhere = `WHERE cs."studentId" = '${user[0].studentId}'`;
+    }
+    
     this.dataTable.fromQuery(
       `
       SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName", c."schedule", c."type", c."description",
@@ -32,7 +45,7 @@ export class CourseStudentsService {
       JOIN courses c on c."id" = cs."courseId"
       JOIN course_categories cc on cc."id" = c."courseCategoryId"
       JOIN students s on s."id" = cs."studentId"
-      JOIN users u on u."id" = s."userId"`,
+      JOIN users u on u."id" = s."userId" ${queryWhere}`,
       {
         orderableColumn: [
           'studentName',

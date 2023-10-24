@@ -33,8 +33,8 @@ export class CourseStudentsController {
       },
     },
   })
-  findAll(@Query() query: DataTableDto) {
-    return this.courseStudentsService.findAll(query);
+  findAll(@Query() query: DataTableDto, @Request() req) {
+    return this.courseStudentsService.findAll(query, req.user.id);
   }
 
   @Post()
