@@ -47,6 +47,9 @@ export class CourseStudentsService {
           'categoryName',
           'courseStatus',
         ],
+        filterableColumn: [
+          'courseStatus',
+        ]
       },
       {
         ...params,

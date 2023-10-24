@@ -31,8 +31,8 @@ const operator = {
   isNull: 'IS NULL',
   isNotNull: 'IS NOT NULL',
   ade: '=',
-  ada: '<',
-  adb: '>',
+  ada: '>',
+  adb: '<',
 };
 
 export interface DataTableFilterDateBetween {
@@ -343,21 +343,28 @@ export class DataTableService {
           continue;
         } else if (['ade'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `'${value}'::DATE ${operator[op]} ALL(SELECT unnest(${this.parseColumn(column)})::DATE)`
+            // `(SELECT MIN(${column}::timestamp) FROM unnest(${this.parseColumn(column)}) AS ${column}) ${operator[op]} '${value}'::timestamp AND 
+            // '${value}'::timestamp ${operator[op]} (SELECT MAX(${column}::timestamp) FROM unnest(${this.parseColumn(column)}) AS ${column})`
+            // ARRAY[DATE_TRUNC('day', NOW())::timestamp]::timestamp[] @> YourTimestampArray;
+            // `ARRAY[DATE_TRUNC('day', '${value}')::DATE]::DATE[] @> ${this.parseColumn(column)}`
+            // `'${value}'::DATE ${operator[op]} (SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column})`
+            // DATE_TRUNC('day', ANY(schedule)::date) = CURRENT_DATE::date
+            // '2023-08-01'::DATE = ANY(ARRAY(SELECT DATE_TRUNC('day', schedule::DATE) FROM UNNEST(c."schedule") schedule)) 
+            // `DATE_TRUNC('day', ANY(${this.parseColumn(column)})::DATE) ${operator[op]} '${value}'::DATE`
+            `'${value}'::DATE ${operator[op]} ANY(ARRAY(SELECT DATE_TRUNC('day', ${column}::DATE) FROM UNNEST(${this.parseColumn(column)}) AS ${column}))`
           );
           continue;
         } else if (['ada'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `'${value}'::DATE ${operator[op]} ALL(SELECT unnest(${this.parseColumn(column)})::DATE)`
+            `(SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column}) ${operator[op]} '${value}'::DATE`
           );
           continue;
         } else if (['adb'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `'${value}'::DATE ${operator[op]} ALL(SELECT unnest(${this.parseColumn(column)})::DATE)`
+            `(SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column}) ${operator[op]} '${value}'::DATE`
           );
           continue;
-        }
-        else if (
+        } else if (
           ['like', 'notLike', 'iLike', 'notILike'].includes(op) &&
           typeof value === 'string'
         ) {
