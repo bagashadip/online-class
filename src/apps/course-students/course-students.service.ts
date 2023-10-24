@@ -23,6 +23,7 @@ export class CourseStudentsService {
 
   async findAll(params?: DataTableDto, userId?: string) {
 
+    // return params;
     let queryWhere = '';
     const user = await this.prisma.$queryRaw`
       SELECT u."id", s."id" as "studentId", u."name"
@@ -32,7 +33,11 @@ export class CourseStudentsService {
     `;
     
     if (Array.isArray(user) && user.length !== 0) {
-      queryWhere = `WHERE cs."studentId" = '${user[0].studentId}'`;
+      if (params.hasOwnProperty('filter')) {
+        queryWhere = `AND cs."studentId" = '${user[0].studentId}'`;
+      } else {
+        queryWhere = `WHERE cs."studentId" = '${user[0].studentId}'`;
+      }
     }
     
     this.dataTable.fromQuery(
