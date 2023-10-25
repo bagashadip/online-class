@@ -40,7 +40,7 @@ export class CourseStudentsService {
 
     this.dataTable.fromQuery(
       `
-      SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName", c."schedule", c."type", c."description",
+      SELECT cs."id", cs."courseId", c."name" as "courseName", cc."name" as "categoryName", cc."image", c."schedule", c."type", c."description",
       cs."studentId", u."name" as "studentName",
       c."teacherId", u_teacher."name" as "teacherName",
       p."name" as "placeName",
