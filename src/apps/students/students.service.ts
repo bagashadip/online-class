@@ -15,8 +15,9 @@ export class StudentsService {
   findAll(params?: DataTableDto) {
     this.dataTable.fromQuery(
       `
-      SELECT s."id", s."userId", u."name" as "studentName", u."email" as "studentEmail", s."identityNumber", s."birthDate", s."gender"
-      FROM students s JOIN users u ON s."userId" = u."id"`,
+      SELECT s."id", s."userId", u."name" as "studentName", u."email" as "studentEmail", s."identityNumber", s."birthDate", s."gender", u."createdAt"
+      FROM students s 
+      JOIN users u ON s."userId" = u."id"`,
       {
         orderableColumn: [
           'id',
@@ -25,7 +26,8 @@ export class StudentsService {
           'studentEmail',
           'genre',
           'birthDate',
-          'identityNumber'
+          'identityNumber',
+          'createdAt'
         ],
         searchableColumn: [
           'id',
