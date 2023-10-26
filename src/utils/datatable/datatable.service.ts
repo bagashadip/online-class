@@ -30,7 +30,7 @@ const operator = {
   notBetween: 'NOT BETWEEN',
   isNull: 'IS NULL',
   isNotNull: 'IS NOT NULL',
-  ade: '=',
+  ade: 'BETWEEN',
   ada: '>',
   adb: '<',
 };
@@ -343,7 +343,7 @@ export class DataTableService {
           continue;
         } else if (['ade'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `'${value}'::DATE ${operator[op]} ANY(ARRAY(SELECT DATE_TRUNC('day', ${column}::DATE) FROM UNNEST(${this.parseColumn(column)}) AS ${column}))`
+            `'${value}'::DATE ${operator[op]} (SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column}) AND (SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column})`
           );
           continue;
         } else if (['ada'].includes(op) && typeof value === 'string') {
