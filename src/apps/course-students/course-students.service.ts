@@ -202,7 +202,7 @@ export class CourseStudentsService {
     });
   }
 
-  async changeStatus(id: string, changeStatusDto: ChangeStatusDto) {
+  async changeStatus(id: string, changeStatusDto: ChangeStatusDto, urlHost: string) {
     const courseStudent = await this.prisma.courseStudent.findFirst({
       where: { id: id }
     });
@@ -241,6 +241,33 @@ export class CourseStudentsService {
         status: changeStatusDto.status,
       },
     });
+
+    if (changeStatusDto.status === 'reject') {
+      const student = await this.prisma.student.findFirst({
+        where: {
+          id: courseStudent.studentId
+        },
+        include: {
+          user: true
+        }
+      });
+
+
+      const email = student.user.email;
+      const subject = 'Pendaftaran Kelas Ditolak';
+      const templateName = 'student-class-reject';
+      const params = {
+        "student_name": student.user.name,
+        "class_name": course.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+    }
 
     if (courseStudentUpdate) {
       return {

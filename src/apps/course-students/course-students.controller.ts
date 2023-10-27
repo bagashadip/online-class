@@ -76,8 +76,11 @@ export class CourseStudentsController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-students:course-students'])
   @ApiCreatedResponse({ type: CourseStudentEntity})
-  changeStatus(@Param('id') id: string, @Body() changeStatusDto: ChangeStatusDto) {
-    return this.courseStudentsService.changeStatus(id, changeStatusDto); 
+  changeStatus(@Param('id') id: string, @Body() changeStatusDto: ChangeStatusDto, @Request() req) {
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const urlHost = `${protocol}://${host}`;
+    return this.courseStudentsService.changeStatus(id, changeStatusDto, urlHost); 
   }
 
   @Patch('update-rating/:id')
