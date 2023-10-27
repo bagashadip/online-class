@@ -99,6 +99,9 @@ export class CourseStudentsService {
   async create(createCourseStudentDto: CreateCourseStudentDto) {
     const course = await this.prisma.course.findFirst({
       where: { id: createCourseStudentDto.courseId },
+      include: {
+        place: true
+      }
     });
 
     if (!course) {
@@ -124,6 +127,17 @@ export class CourseStudentsService {
       throw new BadRequestException('You are registered in this class.');
     }
 
+    const studentTotal = await this.prisma.courseStudent.count({
+      where: {
+        courseId: course.id,
+        status: 'verified'
+      }
+    });
+
+    if (studentTotal >= course.place.capacity) {
+      throw new BadRequestException('Class capacity is full.');
+    }
+
     return this.prisma.courseStudent.create({
       data: {
         ...createCourseStudentDto,
@@ -138,6 +152,28 @@ export class CourseStudentsService {
 
     if (!courseStudentIsExists) {
       throw new BadRequestException('Course student not found');
+    }
+
+    const course = await this.prisma.course.findFirst({
+      where: { id: courseStudentIsExists.courseId },
+      include: {
+        place: true
+      }
+    });
+
+    if (!course) {
+      throw new BadRequestException('Course not found');
+    }
+
+    const studentTotal = await this.prisma.courseStudent.count({
+      where: {
+        courseId: courseStudentIsExists.courseId,
+        status: 'verified'
+      }
+    });
+
+    if (studentTotal >= course.place.capacity) {
+      throw new BadRequestException('You cannot verify this student, because the class capacity is full');
     }
 
     return this.prisma.courseStudent.update({
