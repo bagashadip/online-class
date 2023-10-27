@@ -185,7 +185,6 @@ export class AuthService {
       const templateName = 'student-register-activation';
       const params = {
         "student_name": user.name,
-        "kelas_bersama_link": "google.com",
         "activation_link": url
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(

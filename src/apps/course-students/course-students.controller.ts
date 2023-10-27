@@ -41,8 +41,11 @@ export class CourseStudentsController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.CREATE, 'course-students:course-students'])
   @ApiCreatedResponse({ type: CourseStudentEntity })
-  create(@Body() createCourseStudentDto: CreateCourseStudentDto) {
-    return this.courseStudentsService.create(createCourseStudentDto);
+  create(@Body() createCourseStudentDto: CreateCourseStudentDto, @Request() req) {
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const urlHost = `${protocol}://${host}`;
+    return this.courseStudentsService.create(createCourseStudentDto, urlHost);
   }
 
   @Get(':id')

@@ -13,12 +13,14 @@ import { format } from 'date-fns';
 import idLocale from 'date-fns/locale/id';
 import { degrees, PDFDocument, rgb } from 'pdf-lib';
 import fontkit from 'fontkit';
+import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
 export class CourseStudentsService {
   constructor(
     private prisma: PrismaService,
     private dataTable: DataTableService,
+    private smtpEmailService: SmtpEmailService
   ) { }
 
   async findAll(params?: DataTableDto, userId?: string) {
@@ -96,7 +98,7 @@ export class CourseStudentsService {
     return courseStudent[0];
   }
 
-  async create(createCourseStudentDto: CreateCourseStudentDto) {
+  async create(createCourseStudentDto: CreateCourseStudentDto, urlHost: string) {
     const course = await this.prisma.course.findFirst({
       where: { id: createCourseStudentDto.courseId },
       include: {
@@ -110,6 +112,9 @@ export class CourseStudentsService {
 
     const student = await this.prisma.student.findFirst({
       where: { id: createCourseStudentDto.studentId },
+      include: {
+        user: true
+      }
     });
 
     if (!student) {
@@ -138,11 +143,30 @@ export class CourseStudentsService {
       throw new BadRequestException('Class capacity is full.');
     }
 
-    return this.prisma.courseStudent.create({
+    const registerCourse = await this.prisma.courseStudent.create({
       data: {
         ...createCourseStudentDto,
       },
     });
+
+    if (registerCourse) {
+      const email = student.user.email;
+      const subject = 'Berhasil Mendaftar Kelas!';
+      const templateName = 'student-class-verification';
+      const params = {
+        "student_name": student.user.name,
+        "class_name": course.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+    }
+
+    return registerCourse;
   }
 
   async update(id: string, updateCourseStudentDto: UpdateCourseStudentDto) {

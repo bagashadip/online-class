@@ -6,7 +6,6 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { LocalStrategy } from './guards/local.strategy';
 import { JwtStrategy } from './guards/jwt.strategy';
-// import { SmtpEmailService } from '../smtp-email/smtp-email.service';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Module({
