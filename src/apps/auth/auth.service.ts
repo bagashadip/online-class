@@ -8,6 +8,9 @@ import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
 import { PrismaService } from '@utils/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
+import * as jwt from 'jsonwebtoken';
+// import { SmtpEmailService } from '../smtp-email/smtp-email.service';
+import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
 export class AuthService {
@@ -15,6 +18,7 @@ export class AuthService {
     private usersService: UsersService,
     private jwtService: JwtService,
     private prisma: PrismaService,
+    private smtpEmailService: SmtpEmailService,
   ) {}
 
   async validateUser(usernameOrEmail: string, pass: string): Promise<any> {
@@ -126,7 +130,7 @@ export class AuthService {
     }
   }
 
-  async registerStudent(authRegisterStudentDto: AuthRegisterStudentDto) {
+  async registerStudent(authRegisterStudentDto: AuthRegisterStudentDto, urlHost: string) {
     const usernameIsExists = await this.usersService.findByUsernameOrEmail(
       authRegisterStudentDto.username
     );
@@ -170,6 +174,28 @@ export class AuthService {
     const createStudent = await this.prisma.student.create({
       data: student
     });
+
+    if (createStudent) {
+      const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
+      const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '30m' });
+      const url = `${urlHost}/public-api/verify-account/${token}`;
+
+      const email = user.email;
+      const subject = 'Aktivasi Akun Kelas Bersama by Jakarta Smart City';
+      const templateName = 'student-register-activation';
+      const params = {
+        "student_name": user.name,
+        "kelas_bersama_link": "google.com",
+        "activation_link": url
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+    }
 
     return {
       status: true,

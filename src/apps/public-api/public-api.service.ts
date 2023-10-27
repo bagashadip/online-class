@@ -1,9 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { CreatePublicApiDto } from './dto/create-public-api.dto';
-import { UpdatePublicApiDto } from './dto/update-public-api.dto';
+import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from '@/utils/prisma/prisma.service';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import * as jwt from 'jsonwebtoken';
 
 @Injectable()
 export class PublicApiService {
@@ -51,5 +50,48 @@ export class PublicApiService {
       throw new BadRequestException('Course not found');
     }
     return course[0];
+  }
+
+  async verifyAccount(token: string) {
+    try {
+      const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
+      const decodedToken = jwt.verify(token, secretKey);
+      const userId = decodedToken['userId'];
+      const user = await this.prisma.user.findFirst({
+        where: {
+          id: userId
+        }
+      });
+
+      if (user.isActive) {
+        return {
+          status: 1,
+          message: 'Your account has been activated.'
+        }
+      }
+
+      const updateUser = await this.prisma.user.update({
+        where: {
+          id: userId
+        },
+        data: {
+          isActive: true
+        }
+      });
+
+      if (updateUser) {
+        return {
+          status: 1,
+          message: 'Your account has been activated.'
+        }
+      }
+    } catch (error) {
+      if (error.name === 'TokenExpiredError') {
+        throw new BadRequestException('Your verification link has expired.');
+      } else {
+        throw new BadRequestException('Token is invalid.');
+      }
+    }
+    
   }
 }

@@ -43,6 +43,7 @@
     "fontkit": "^2.0.2",
     "handlebars": "^4.7.8",
     "html-to-docx": "^1.8.0",
+    "jsonwebtoken": "^9.0.2",
     "nodemailer": "^6.9.7",
     "nodemailer-ses-transport": "^1.5.1",
     "passport": "^0.6.0",

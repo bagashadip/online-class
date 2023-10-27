@@ -56,8 +56,11 @@ export class AuthController {
 
   @Post('register-student')
   @ApiCreatedResponse({ type: UserEntity })
-  createStudent(@Body() registerStudentDto: AuthRegisterStudentDto) {
-    return this.authService.registerStudent(registerStudentDto);
+  createStudent(@Body() registerStudentDto: AuthRegisterStudentDto, @Request() req) {
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const urlHost = `${protocol}://${host}`;
+    return this.authService.registerStudent(registerStudentDto, urlHost);
   }
 
   @Post('refresh')

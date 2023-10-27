@@ -3,6 +3,8 @@ import {
   Get,
   Param,
   Query,
+  Redirect,
+  HttpStatus
 } from '@nestjs/common';
 import { PublicApiService } from './public-api.service';
 import { ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
@@ -36,5 +38,15 @@ export class PublicApiController {
   @ApiOkResponse({ type: CourseEntity })
   findOne(@Param('id') id: string) {
     return this.publicApiService.findOne(id);
+  }
+
+  @Get('verify-account/:token')
+  @Redirect('http://192.168.11.189:30080/login', HttpStatus.TEMPORARY_REDIRECT)
+  async verifyAccount(@Param('token') token: string) {
+    const verifyAccount = await this.publicApiService.verifyAccount(token);
+
+    if (verifyAccount.status === 1) {
+      return { url: 'http://192.168.11.189:30080/login' };
+    }
   }
 }
