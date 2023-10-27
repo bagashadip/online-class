@@ -1,20 +1,50 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
 import { TeachersService } from './teachers.service';
 import { CreateTeacherDto } from './dto/create-teacher.dto';
 import { UpdateTeacherDto } from './dto/update-teacher.dto';
-import { ApiBearerAuth, ApiCreatedResponse, ApiExcludeController, ApiExcludeEndpoint, ApiOkResponse, ApiOperation, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiExcludeController,
+  ApiExcludeEndpoint,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
-import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
+import {
+  CheckPermissions,
+  Permissions,
+  PermissionsGuard,
+} from '@/utils/casl/permissions.guard';
 import { TeacherEntity } from './entities/teacher.entity';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { UpdateStatusTeacherDto } from './dto/update-status-teacher.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FileUploadService } from '@/utils/s3/s3.service';
 
 @Controller('teachers')
 @ApiTags('Teachers')
 // @ApiExcludeController()
 @ApiBearerAuth('JWT')
 export class TeachersController {
-  constructor(private readonly teachersService: TeachersService) {}
+  constructor(
+    private readonly teachersService: TeachersService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -24,13 +54,13 @@ export class TeachersController {
       type: 'object',
       properties: {
         data: {
-          $ref: getSchemaPath(TeacherEntity)
+          $ref: getSchemaPath(TeacherEntity),
         },
         total: {
-          type: 'number'
-        }
-      }
-    }
+          type: 'number',
+        },
+      },
+    },
   })
   findAll(@Query() query: DataTableDto) {
     return this.teachersService.findAll(query);
@@ -74,8 +104,17 @@ export class TeachersController {
   @Patch('change-status/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'teacher-management:teachers'])
-  @ApiCreatedResponse({ type: TeacherEntity})
-  changeStatus(@Param('id') id: string, @Body() updateStatusTeacherDto: UpdateStatusTeacherDto) {
-    return this.teachersService.changeStatus(id, updateStatusTeacherDto); 
+  @ApiCreatedResponse({ type: TeacherEntity })
+  changeStatus(
+    @Param('id') id: string,
+    @Body() updateStatusTeacherDto: UpdateStatusTeacherDto,
+  ) {
+    return this.teachersService.changeStatus(id, updateStatusTeacherDto);
+  }
+
+  @Post('upload')
+  @UseInterceptors(FileInterceptor('file'))
+  async upload(@UploadedFile() file) {
+    return await this.fileUploadService.upload(file);
   }
 }
