@@ -183,6 +183,7 @@ export class CoursesService {
       const templateName = 'teacher-class-approved';
       const params = {
         "teacher_name": teacher.user.name,
+        "class_name": courseUpdate.name
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
@@ -200,6 +201,7 @@ export class CoursesService {
       const templateName = 'teacher-class-rejected';
       const params = {
         "teacher_name": teacher.user.name,
+        "class_name": courseUpdate.name
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
