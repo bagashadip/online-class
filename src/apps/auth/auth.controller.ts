@@ -50,8 +50,11 @@ export class AuthController {
 
   @Post('register-teacher')
   @ApiCreatedResponse({ type: UserEntity })
-  createTeacher(@Body() registerTeacherDto: AuthRegisterTeacherDto) {
-    return this.authService.registerTeacher(registerTeacherDto);
+  createTeacher(@Body() registerTeacherDto: AuthRegisterTeacherDto, @Request() req) {
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const urlHost = `${protocol}://${host}`;
+    return this.authService.registerTeacher(registerTeacherDto, urlHost);
   }
 
   @Post('register-student')

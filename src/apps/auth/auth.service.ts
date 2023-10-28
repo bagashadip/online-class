@@ -32,7 +32,7 @@ export class AuthService {
     return null;
   }
 
-  async registerTeacher(authRegisterTeacherDto: AuthRegisterTeacherDto) {
+  async registerTeacher(authRegisterTeacherDto: AuthRegisterTeacherDto, urlHost: string) {
     const registerType = authRegisterTeacherDto.register_type;
     delete authRegisterTeacherDto.register_type;
 
@@ -101,6 +101,22 @@ export class AuthService {
         data: organization
       });
 
+      /* Send verification email */
+      const email = user.email;
+      const subject = 'Berhasil Mendaftar Menjadi Pengajar!';
+      const templateName = 'teacher-register-activation';
+      const params = {
+        "teacher_name": user.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+      /* End Send verification email */
+
       return {
         status: true,
         message: 'Teacher with type organization has been created'
@@ -121,6 +137,22 @@ export class AuthService {
           data: certificate
         });
       }
+
+      /* Send verification email */
+      const email = user.email;
+      const subject = 'Berhasil Mendaftar Menjadi Pengajar!';
+      const templateName = 'teacher-register-activation';
+      const params = {
+        "teacher_name": user.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+      /* End Send verification email */
 
       return {
         status: true,
