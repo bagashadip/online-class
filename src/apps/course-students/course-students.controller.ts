@@ -41,11 +41,8 @@ export class CourseStudentsController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.CREATE, 'course-students:course-students'])
   @ApiCreatedResponse({ type: CourseStudentEntity })
-  create(@Body() createCourseStudentDto: CreateCourseStudentDto, @Request() req) {
-    const host = req.get('host');
-    const protocol = req.protocol;
-    const urlHost = `${protocol}://${host}`;
-    return this.courseStudentsService.create(createCourseStudentDto, urlHost);
+  create(@Body() createCourseStudentDto: CreateCourseStudentDto) {
+    return this.courseStudentsService.create(createCourseStudentDto);
   }
 
   @Get(':id')
@@ -76,11 +73,8 @@ export class CourseStudentsController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-students:course-students'])
   @ApiCreatedResponse({ type: CourseStudentEntity})
-  changeStatus(@Param('id') id: string, @Body() changeStatusDto: ChangeStatusDto, @Request() req) {
-    const host = req.get('host');
-    const protocol = req.protocol;
-    const urlHost = `${protocol}://${host}`;
-    return this.courseStudentsService.changeStatus(id, changeStatusDto, urlHost); 
+  changeStatus(@Param('id') id: string, @Body() changeStatusDto: ChangeStatusDto) {
+    return this.courseStudentsService.changeStatus(id, changeStatusDto); 
   }
 
   @Patch('update-rating/:id')

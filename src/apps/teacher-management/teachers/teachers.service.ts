@@ -141,7 +141,7 @@ export class TeachersService {
     });
   }
 
-  async changeStatus(id: string, updateStatusTeacherDto: UpdateStatusTeacherDto, urlHost: string) {
+  async changeStatus(id: string, updateStatusTeacherDto: UpdateStatusTeacherDto) {
     const teacher = await this.prisma.teacher.findUnique({ where: { id }});
     if (!teacher) {
       throw new BadRequestException('Teacher not found');
@@ -173,7 +173,6 @@ export class TeachersService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
       /* End Send verification email */
@@ -191,7 +190,6 @@ export class TeachersService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
       /* End Send verification email */

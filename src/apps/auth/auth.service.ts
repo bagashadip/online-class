@@ -31,7 +31,7 @@ export class AuthService {
     return null;
   }
 
-  async registerTeacher(authRegisterTeacherDto: AuthRegisterTeacherDto, urlHost: string) {
+  async registerTeacher(authRegisterTeacherDto: AuthRegisterTeacherDto) {
     const registerType = authRegisterTeacherDto.register_type;
     delete authRegisterTeacherDto.register_type;
 
@@ -111,7 +111,6 @@ export class AuthService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
       /* End Send verification email */
@@ -148,7 +147,6 @@ export class AuthService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
       /* End Send verification email */
@@ -222,7 +220,6 @@ export class AuthService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
     }

@@ -10,12 +10,14 @@ import { format } from 'date-fns';
 import idLocale from 'date-fns/locale/id';
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import fontkit  from 'fontkit';
+import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
 export class CoursesService {
   constructor(
     private prisma: PrismaService,
     private dataTable: DataTableService,
+    private smtpEmailService: SmtpEmailService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -80,7 +82,11 @@ export class CoursesService {
 
   async create(createCourseDto: CreateCourseDto) {
     const teacher = await this.prisma.teacher.findFirst({
-      where: { id: createCourseDto.teacherId }
+      where: { id: createCourseDto.teacherId },
+      include: {
+        user: true,
+        teacherOrganization: true
+      }
     });
 
     if (!teacher) {
@@ -105,11 +111,31 @@ export class CoursesService {
     
     createCourseDto.isActive = false;
     createCourseDto.courseStatusId = 'pending';
-    return this.prisma.course.create({
+    const createCourse = this.prisma.course.create({
       data: {
         ...createCourseDto,
       },
     });
+
+    if (createCourse) {
+      /* Send verification email */
+      const email = teacher.user.email;
+      const subject = 'Berhasil Mengajukan Sesi Kelas!';
+      const templateName = 'teacher-class-verification';
+      const params = {
+        "teacher_name": teacher.user.name,
+        "class_name": createCourseDto.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        templateName
+      );
+      /* End Send verification email */
+    }
+
+    return createCourse;
   }
 
   async update(id: string, updateCourseDto: UpdateCourseDto) {

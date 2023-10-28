@@ -20,10 +20,8 @@ export class SmtpEmailService {
     });
   }
 
-  async sendEmail(to: string, subject: string, params: object, host: string, templateName: string) {
+  async sendEmail(to: string, subject: string, params: object, templateName: string) {
     const templatePath = join(__dirname, '../../../', `../assets/email-template/${templateName}.hbs`);
-    const jscLogo = `${host}/api/assets/certificate/jsc-logo.png`;
-    params['jsc_logo'] = jscLogo;
     const source = await fs.readFile(templatePath, 'utf8');
     const template = Handlebars.compile(source);
     const compiledHtml = template(params);

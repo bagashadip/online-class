@@ -98,7 +98,7 @@ export class CourseStudentsService {
     return courseStudent[0];
   }
 
-  async create(createCourseStudentDto: CreateCourseStudentDto, urlHost: string) {
+  async create(createCourseStudentDto: CreateCourseStudentDto) {
     const course = await this.prisma.course.findFirst({
       where: { id: createCourseStudentDto.courseId },
       include: {
@@ -161,7 +161,6 @@ export class CourseStudentsService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
     }
@@ -202,7 +201,7 @@ export class CourseStudentsService {
     });
   }
 
-  async changeStatus(id: string, changeStatusDto: ChangeStatusDto, urlHost: string) {
+  async changeStatus(id: string, changeStatusDto: ChangeStatusDto) {
     const courseStudent = await this.prisma.courseStudent.findFirst({
       where: { id: id }
     });
@@ -264,7 +263,6 @@ export class CourseStudentsService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
     }
@@ -281,7 +279,6 @@ export class CourseStudentsService {
         email,
         subject,
         params,
-        urlHost,
         templateName
       );
     }

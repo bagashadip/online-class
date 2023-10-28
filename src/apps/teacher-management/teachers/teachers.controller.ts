@@ -108,13 +108,9 @@ export class TeachersController {
   @ApiCreatedResponse({ type: TeacherEntity })
   changeStatus(
     @Param('id') id: string,
-    @Body() updateStatusTeacherDto: UpdateStatusTeacherDto,
-    @Request() req
+    @Body() updateStatusTeacherDto: UpdateStatusTeacherDto
   ) {
-    const host = req.get('host');
-    const protocol = req.protocol;
-    const urlHost = `${protocol}://${host}`;
-    return this.teachersService.changeStatus(id, updateStatusTeacherDto, urlHost);
+    return this.teachersService.changeStatus(id, updateStatusTeacherDto);
   }
 
   @Post('upload')
