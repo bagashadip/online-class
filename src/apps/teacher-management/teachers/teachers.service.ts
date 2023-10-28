@@ -5,12 +5,14 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { PrismaService } from '@/utils/prisma/prisma.service';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 import { UpdateStatusTeacherDto } from './dto/update-status-teacher.dto';
+import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
 export class TeachersService {
   constructor(
     private prisma: PrismaService,
-    private dataTable: DataTableService
+    private dataTable: DataTableService,
+    private smtpEmailService: SmtpEmailService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -139,18 +141,18 @@ export class TeachersService {
     });
   }
 
-  async changeStatus(id: string, updateStatusTeacherDto: UpdateStatusTeacherDto) {
+  async changeStatus(id: string, updateStatusTeacherDto: UpdateStatusTeacherDto, urlHost: string) {
     const teacher = await this.prisma.teacher.findUnique({ where: { id }});
     if (!teacher) {
       throw new BadRequestException('Teacher not found');
     }
 
-    if (updateStatusTeacherDto.status === 'verified_by_head') {
-      const user = await this.prisma.user.findUnique({ where: { id: teacher.userId }});
-      if (!user) {
-        throw new BadRequestException('User not found');
-      }
+    const user = await this.prisma.user.findUnique({ where: { id: teacher.userId }});
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
 
+    if (updateStatusTeacherDto.status === 'verified_by_head') {
       await this.prisma.user.update({
         where: {
           id: teacher.userId
@@ -158,7 +160,41 @@ export class TeachersService {
         data: {
           isActive: true
         }
-      })
+      });
+
+      /* Send verification email */
+      const email = user.email;
+      const subject = 'Pengajuan Pendaftaran Menjadi Pengajar Disetujui';
+      const templateName = 'teacher-register-approved';
+      const params = {
+        "teacher_name": user.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+      /* End Send verification email */
+    }
+
+    if (updateStatusTeacherDto.status === 'reject') {
+      /* Send verification email */
+      const email = user.email;
+      const subject = 'Pengajuan Pendaftaran Menjadi Pengajar Ditolak';
+      const templateName = 'teacher-register-reject';
+      const params = {
+        "teacher_name": user.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        urlHost,
+        templateName
+      );
+      /* End Send verification email */
     }
 
     let teacherUpdate = await this.prisma.teacher.update({

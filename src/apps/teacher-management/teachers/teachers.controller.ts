@@ -10,6 +10,7 @@ import {
   Query,
   UseInterceptors,
   UploadedFile,
+  Request
 } from '@nestjs/common';
 import { TeachersService } from './teachers.service';
 import { CreateTeacherDto } from './dto/create-teacher.dto';
@@ -108,8 +109,12 @@ export class TeachersController {
   changeStatus(
     @Param('id') id: string,
     @Body() updateStatusTeacherDto: UpdateStatusTeacherDto,
+    @Request() req
   ) {
-    return this.teachersService.changeStatus(id, updateStatusTeacherDto);
+    const host = req.get('host');
+    const protocol = req.protocol;
+    const urlHost = `${protocol}://${host}`;
+    return this.teachersService.changeStatus(id, updateStatusTeacherDto, urlHost);
   }
 
   @Post('upload')

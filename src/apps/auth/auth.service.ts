@@ -9,7 +9,6 @@ import { PrismaService } from '@utils/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
 import * as jwt from 'jsonwebtoken';
-// import { SmtpEmailService } from '../smtp-email/smtp-email.service';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
