@@ -12,12 +12,14 @@ import { format } from 'date-fns';
 import idLocale from 'date-fns/locale/id';
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 import fontkit  from 'fontkit';
+import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
 export class CoursesService {
   constructor(
     private prisma: PrismaService,
     private dataTable: DataTableService,
+    private smtpEmailService: SmtpEmailService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -149,7 +151,7 @@ export class CoursesService {
 
   async changeStatus(id: string, changeStatusCourseDto: ChangeStatusCourseDto) {
     const status = await this.prisma.courseStatus.findUnique({
-      where: { id: changeStatusCourseDto.status },
+      where: { id: changeStatusCourseDto.status }
     });
 
     if (!status) {
@@ -164,6 +166,49 @@ export class CoursesService {
         courseStatusId: changeStatusCourseDto.status,
       },
     });
+
+    const teacher = await this.prisma.teacher.findFirst({
+      where: {
+        id: courseUpdate.teacherId
+      },
+      include: {
+        user: true
+      }
+    });
+
+    if (changeStatusCourseDto.status === 'verified_by_head') {
+      /* Send verification email */
+      const email = teacher.user.email;
+      const subject = 'Pengajuan Sesi Kelas Disetujui';
+      const templateName = 'teacher-class-approved';
+      const params = {
+        "teacher_name": teacher.user.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        templateName
+      );
+      /* End Send verification email */
+    }
+
+    if (changeStatusCourseDto.status === 'reject') {
+      /* Send verification email */
+      const email = teacher.user.email;
+      const subject = 'Pengajuan Sesi Kelas Ditolak';
+      const templateName = 'teacher-class-rejected';
+      const params = {
+        "teacher_name": teacher.user.name,
+      };
+      const sendActivationEmail = await this.smtpEmailService.sendEmail(
+        email,
+        subject,
+        params,
+        templateName
+      );
+      /* End Send verification email */
+    }
 
     if (courseUpdate) {
       return {
