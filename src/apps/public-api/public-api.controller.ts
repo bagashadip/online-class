@@ -4,17 +4,30 @@ import {
   Param,
   Query,
   Redirect,
-  HttpStatus
+  HttpStatus,
+  Post,
+  UseInterceptors,
+  UploadedFile,
+  ParseFilePipe,
+  FileTypeValidator,
+  MaxFileSizeValidator,
+  Body,
 } from '@nestjs/common';
 import { PublicApiService } from './public-api.service';
-import { ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import { ApiConsumes, ApiExcludeEndpoint, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { CourseEntity } from '../courses/entities/course.entity';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { FileUploadDto } from '../file-upload/dto/file-upload.dto';
+import { FileUploadService } from '@/utils/s3/s3.service';
 
 @Controller('public-api')
 @ApiTags('Public API')
 export class PublicApiController {
-  constructor(private readonly publicApiService: PublicApiService) {}
+  constructor(
+    private readonly publicApiService: PublicApiService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @Get('courses')
   @ApiOkResponse({
@@ -41,6 +54,7 @@ export class PublicApiController {
   }
 
   @Get('verify-account/:token')
+  @ApiExcludeEndpoint()
   @Redirect('http://192.168.11.189:30080/login', HttpStatus.TEMPORARY_REDIRECT)
   async verifyAccount(@Param('token') token: string) {
     const verifyAccount = await this.publicApiService.verifyAccount(token);
@@ -48,5 +62,19 @@ export class PublicApiController {
     if (verifyAccount.status === 1) {
       return { url: 'http://192.168.11.189:30080/login' };
     }
+  }
+
+  @Post('file-upload')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiConsumes('multipart/form-data')
+  async upload(@UploadedFile(
+    new ParseFilePipe({
+      validators: [
+          new FileTypeValidator({fileType: 'pdf|png|jpeg'}),
+          new MaxFileSizeValidator({ maxSize: 5242880 }),
+      ],
+  })
+  ) file, @Body() fileUploadDto: FileUploadDto) {
+    return await this.fileUploadService.upload(file);
   }
 }

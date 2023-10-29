@@ -229,4 +229,18 @@ export const APPLICATIONS: Application[] = [
       },
     ]
   },
+  {
+    id: 'file-upload',
+    name: 'File Upload',
+    description: 'File Upload',
+    modules: [
+      {
+        id: 'file-upload',
+        name: 'File Upload',
+        ability: [
+          Permissions.CREATE
+        ],
+      },
+    ]
+  },
 ];
