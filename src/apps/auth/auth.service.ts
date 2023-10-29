@@ -10,6 +10,7 @@ import { Prisma } from '@prisma/client';
 import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
 import * as jwt from 'jsonwebtoken';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
+import { AuthResetPasswordDto } from './dto/auth-reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -315,5 +316,83 @@ export class AuthService {
 
   async profile(id: string) {
     return await this.usersService.findOne(id);
+  }
+
+  async resetPassword(token: string) {
+    try {
+      const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
+      const decodedToken = jwt.verify(token, secretKey);
+      const userId = decodedToken['userId'];
+      const password = decodedToken['password'];
+      const user = await this.prisma.user.findFirst({
+        where: {
+          id: userId
+        }
+      });
+
+      if (!user) {
+        throw new BadRequestException('User not found.');
+      }
+
+      const updatePassword = await this.prisma.user.update({
+        where: {
+          id: userId
+        },
+        data: {
+          password: password
+        }
+      });
+
+      if (updatePassword) {
+        return {
+          status: 1,
+          message: 'Your password has been changed.'
+        }
+      }
+    } catch (error) {
+      if (error.name === 'TokenExpiredError') {
+        throw new BadRequestException('Your verification link has expired.');
+      } else {
+        throw new BadRequestException('Token is invalid');
+      }
+    }
+  }
+
+  async requestResetPassword(authResetPasswordDto: AuthResetPasswordDto, urlHost: string) {
+    const user = await this.prisma.user.findFirst({
+      where: {
+        email: authResetPasswordDto.email
+      }
+    });
+
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    // Has password
+    const password = await bcrypt.hash(authResetPasswordDto.password, 10);
+
+    const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
+    const token = jwt.sign({ userId: user.id, email: user.email, password: password }, secretKey, { expiresIn: '10m' });
+    const url = `${urlHost}/auth/reset-password/${token}`;
+
+    const email = user.email;
+    const subject = 'Konfirmasi reset password';
+    const templateName = 'reset-password';
+    const params = {
+      "name": user.name,
+      "change_password_link": url
+    };
+    const sendActivationEmail = await this.smtpEmailService.sendEmail(
+      email,
+      subject,
+      params,
+      templateName
+    );
+
+    return {
+      status: 1,
+      message: 'Email has been sent.'
+    }
   }
 }
