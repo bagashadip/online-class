@@ -207,7 +207,7 @@ export class AuthService {
 
     if (createStudent) {
       const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
-      const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '30m' });
+      const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '5m' });
       const url = `${urlHost}/public-api/verify-account/${token}`;
 
       const email = user.email;
