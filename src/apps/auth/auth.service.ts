@@ -10,6 +10,7 @@ import { Prisma } from '@prisma/client';
 import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
 import * as jwt from 'jsonwebtoken';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
+import { AuthRequestResetPasswordDto } from './dto/auth-request-reset-password.dto';
 import { AuthResetPasswordDto } from './dto/auth-reset-password.dto';
 
 @Injectable()
@@ -318,12 +319,12 @@ export class AuthService {
     return await this.usersService.findOne(id);
   }
 
-  async resetPassword(token: string) {
+  async resetPassword(authResetPasswordDto: AuthResetPasswordDto) {
     try {
       const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
-      const decodedToken = jwt.verify(token, secretKey);
+      const decodedToken = jwt.verify(authResetPasswordDto.token, secretKey);
       const userId = decodedToken['userId'];
-      const password = decodedToken['password'];
+      const password = await bcrypt.hash(authResetPasswordDto.password, 10);
       const user = await this.prisma.user.findFirst({
         where: {
           id: userId
@@ -348,6 +349,7 @@ export class AuthService {
           status: 1,
           message: 'Your password has been changed.'
         }
+        
       }
     } catch (error) {
       if (error.name === 'TokenExpiredError') {
@@ -358,10 +360,11 @@ export class AuthService {
     }
   }
 
-  async requestResetPassword(authResetPasswordDto: AuthResetPasswordDto, urlHost: string) {
+  async requestResetPassword(authRequestResetPasswordDto: AuthRequestResetPasswordDto, urlHost: string) {
     const user = await this.prisma.user.findFirst({
       where: {
-        email: authResetPasswordDto.email
+        email: authRequestResetPasswordDto.email,
+        isActive: true,
       }
     });
 
@@ -369,11 +372,8 @@ export class AuthService {
       throw new BadRequestException('User not found');
     }
 
-    // Has password
-    const password = await bcrypt.hash(authResetPasswordDto.password, 10);
-
     const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
-    const token = jwt.sign({ userId: user.id, email: user.email, password: password }, secretKey, { expiresIn: '10m' });
+    const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '10m' });
     const url = `${urlHost}/auth/reset-password/${token}`;
 
     const email = user.email;

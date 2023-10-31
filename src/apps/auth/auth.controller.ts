@@ -28,6 +28,7 @@ import { UsersService } from '../user-management/users/users.service';
 import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
 import { UserEntity } from '../user-management/users/entities/user.entity';
 import { AuthRegisterStudentDto } from './dto/auth-register-student.dto';
+import { AuthRequestResetPasswordDto } from './dto/auth-request-reset-password.dto';
 import { AuthResetPasswordDto } from './dto/auth-reset-password.dto';
 
 @Controller('auth')
@@ -80,24 +81,17 @@ export class AuthController {
   }
 
   @Post('request-reset-password')
-  requestResetPassword(@Body() authResetPassword: AuthResetPasswordDto, @Request() req) {
+  requestResetPassword(@Body() authRequestResetPassword: AuthRequestResetPasswordDto, @Request() req) {
     const host = req.get('host');
     const protocol = req.protocol;
     const urlHost = `${protocol}://${host}`;
-    return this.authService.requestResetPassword(authResetPassword, urlHost);
+    return this.authService.requestResetPassword(authRequestResetPassword, urlHost);
   }
 
-  @Get('reset-password/:token')
-  @ApiExcludeEndpoint()
-  @Redirect('http://192.168.11.189:30080/login', HttpStatus.TEMPORARY_REDIRECT)
-  async resetPassword(@Param('token') token: string) {
-    const resetPassword = await this.authService.resetPassword(token);
-
-    if (resetPassword.status === 1) {
-      return { url: 'http://192.168.11.189:30080/login' };
-    } else {
-      return 'request failed';
-    }
+  @Post('reset-password')
+  async resetPassword(@Body() authResetPasswordDto: AuthResetPasswordDto) {
+    const resetPassword = await this.authService.resetPassword(authResetPasswordDto);
+    return resetPassword;
   }
 
 }
