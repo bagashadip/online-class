@@ -27,6 +27,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { DocumentationManagementModule } from './apps/documentation-management/documentations/documentation-management.module';
 import { join } from 'path'; 
 import { FileUploadModule } from './apps/file-upload/file-upload.module';
+import { EmailNotifModule } from './apps/email-notif/email-notif.module';
 
 @Module({
   imports: [
@@ -60,7 +61,8 @@ import { FileUploadModule } from './apps/file-upload/file-upload.module';
     TeacherCoursesModule,
     CourseStudentsModule,
     DocumentationManagementModule,
-    FileUploadModule
+    FileUploadModule,
+    EmailNotifModule
   ],
   controllers: [AppController],
   providers: [AppService],

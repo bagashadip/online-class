@@ -365,6 +365,10 @@ export class AuthService {
       where: {
         email: authRequestResetPasswordDto.email,
         isActive: true,
+      },
+      include: {
+        student: true,
+        teacher: true
       }
     });
 
