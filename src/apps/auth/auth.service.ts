@@ -42,7 +42,7 @@ export class AuthService {
       authRegisterTeacherDto.username
     );
 
-    if (usernameIsExists) {
+    if (usernameIsExists && usernameIsExists.isActive) {
       throw new BadRequestException('Username already exist', '400');
     }
 
@@ -50,7 +50,7 @@ export class AuthService {
       authRegisterTeacherDto.email
     );
 
-    if (emailIsExists) {
+    if (emailIsExists && emailIsExists.isActive) {
       throw new BadRequestException('Email already exist');
     }
 
@@ -83,19 +83,78 @@ export class AuthService {
     } = authRegisterTeacherDto; 
 
     userData.isActive = false;
-    const user = await this.prisma.user.create({
-      data: {
-        ...userData
+    let user = null;
+    if (emailIsExists && emailIsExists.isActive === false) {
+      user = await this.prisma.user.update({
+        where: {
+          email: userData.email
+        },
+        data: {
+          ...userData
+        }
+      });
+
+      const existTeacher = await this.prisma.teacher.findFirst({
+        where: {
+          userId: user.id
+        },
+        include: {
+          teacherCertificate: true,
+          teacherInstitution: true,
+          teacherOrganization: true
+        }
+      });
+
+      if (existTeacher.teacherCertificate) {
+        const deleteCertificate = await this.prisma.teacherCertificate.delete({
+          where: {
+            id: existTeacher.teacherCertificate.id
+          }
+        });
       }
-    });
+
+      if (existTeacher.teacherInstitution) {
+        const deleteInstitution = await this.prisma.teacherInstitution.delete({
+          where: {
+            id: existTeacher.teacherInstitution.id
+          }
+        });
+      }
+
+      if (existTeacher.teacherOrganization) {
+        const deleteOrganization = await this.prisma.teacherOrganization.delete({
+          where: {
+            id: existTeacher.teacherOrganization.id
+          }
+        });
+      }
+    } else {
+      user = await this.prisma.user.create({
+        data: {
+          ...userData
+        }
+      });
+    }
 
     teacher.userId = user.id;
     teacher.status = 'pending';
     teacher.registerType = registerType;
-    const createTeacher = await this.prisma.teacher.create({
-      data: teacher
-    });
-
+    let createTeacher = null;
+    if (emailIsExists && emailIsExists.isActive === false) {
+      createTeacher = await this.prisma.teacher.update({
+        where: {
+          userId: user.id
+        },
+        data: {
+          ...teacher
+        }
+      });
+    } else {
+      createTeacher = await this.prisma.teacher.create({
+        data: teacher
+      });
+    }
+    
     if (registerType === 'organisasi') {
       organization.teacherId = createTeacher.id;
       const teacherOrganization = await this.prisma.teacherOrganization.create({
@@ -378,7 +437,7 @@ export class AuthService {
 
     const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
     const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '10m' });
-    const url = `${urlHost}/auth/reset-password/${token}`;
+    const url = `http://192.168.11.189:30080/change-password?token=${token}`;
 
     const email = user.email;
     const subject = 'Konfirmasi reset password';
