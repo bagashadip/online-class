@@ -25,7 +25,6 @@ export class TeachersService {
           'id',
           'userId',
           'name',
-          'genre',
           'phone',
           'birthPlace',
           'birthDate',
@@ -45,11 +44,6 @@ export class TeachersService {
         ],
         searchableColumn: [
           'name',
-          'genre',
-          'phone',
-          'university',
-          'faculty',
-          'identityNumber',
           'status',
           'registerType'
         ]
