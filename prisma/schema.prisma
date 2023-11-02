@@ -42,7 +42,7 @@ model User {
   password  String   @db.VarChar(255)
   phone     String?  @db.VarChar(20)
   address   String?  @db.Text
-  isActive  Boolean  @default(true)
+  isActive  Boolean  @default(false)
   roleId    String?  @db.VarChar(100)
   officeId  String?  @db.VarChar(100)
   createdAt DateTime @default(now())

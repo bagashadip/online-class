@@ -34,7 +34,7 @@ CREATE TABLE "users" (
     "password" VARCHAR(255) NOT NULL,
     "phone" VARCHAR(20),
     "address" TEXT,
-    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "isActive" BOOLEAN NOT NULL DEFAULT false,
     "roleId" VARCHAR(100),
     "officeId" VARCHAR(100),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
