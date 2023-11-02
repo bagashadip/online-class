@@ -54,14 +54,16 @@ export class AuthService {
       throw new BadRequestException('Email already exist');
     }
 
-    const isTeacherExist = await this.prisma.teacher.findFirst({
-      where: {
-        userId: emailIsExists.id
+    if (emailIsExists) {
+      const isTeacherExist = await this.prisma.teacher.findFirst({
+        where: {
+          userId: emailIsExists.id
+        }
+      });
+  
+      if (isTeacherExist && isTeacherExist.status !== 'reject') {
+        throw new BadRequestException('Teacher already exist.');
       }
-    });
-
-    if (isTeacherExist && isTeacherExist.status !== 'reject') {
-      throw new BadRequestException('Teacher already exist.');
     }
 
     // Has password

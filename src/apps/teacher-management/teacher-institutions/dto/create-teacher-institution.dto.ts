@@ -1,15 +1,15 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEmail, IsNotEmpty } from "class-validator";
+import { IsEmail, IsNotEmpty, IsOptional } from "class-validator";
 
 export class CreateTeacherInstitutionDto {
     teacherId: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Role is required' })
+    @IsOptional()
     role: string;
 
     @ApiProperty()
-    @IsNotEmpty({ message: 'Institution name is required' })
+    @IsOptional()
     institutionName: string;
 
     @ApiProperty()
@@ -19,6 +19,6 @@ export class CreateTeacherInstitutionDto {
     companyPhone: string | null;
 
     @ApiProperty()
-    @IsEmail({}, { message: 'Email is not valid' })
+    @IsOptional()
     companyEmail: string | null;
 }
