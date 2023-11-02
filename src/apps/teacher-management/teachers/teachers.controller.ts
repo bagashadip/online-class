@@ -112,10 +112,4 @@ export class TeachersController {
   ) {
     return this.teachersService.changeStatus(id, updateStatusTeacherDto);
   }
-
-  @Post('upload')
-  @UseInterceptors(FileInterceptor('file'))
-  async upload(@UploadedFile() file) {
-    return await this.fileUploadService.upload(file);
-  }
 }

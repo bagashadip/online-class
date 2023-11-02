@@ -25,6 +25,6 @@ export class FileUploadController {
       ],
   })
   ) file, @Body() fileUploadDto: FileUploadDto) {
-    return await this.fileUploadService.upload(file);
+    return await this.fileUploadService.upload(file, 'private');
   }
 }

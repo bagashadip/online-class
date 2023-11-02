@@ -3,14 +3,14 @@ import { Logger, Injectable } from '@nestjs/common';
 
 @Injectable()
 export class FileUploadService {
-  async upload(file) {
+  async upload(file, type: string) {
     const { originalname } = file;
-    const bucketS3 = process.env.AWS_S3_BUCKET;
-    return await this.uploadS3(file.buffer, bucketS3, originalname);
+    const bucketS3 = type === 'public' ? process.env.AWS_S3_BUCKET_PUBLIC : process.env.AWS_S3_BUCKET;
+    return await this.uploadS3(file.buffer, bucketS3, originalname, type);
   }
 
-  async uploadS3(file, bucket, name) {
-    const s3 = this.getS3();
+  async uploadS3(file, bucket, name, type) {
+    const s3 = this.getS3(type);
     const params = {
       Bucket: bucket,
       Key: String(name),
@@ -28,11 +28,11 @@ export class FileUploadService {
     });
   }
 
-  getS3() {
+  getS3(type) {
     return new S3({
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY,
-      secretAccessKey: process.env.AWS_S3_KEY_SECRET,
-      region: process.env.AWS_S3_REGION,
+      accessKeyId: type === 'public' ? process.env.AWS_S3_ACCESS_KEY_PUBLIC : process.env.AWS_S3_ACCESS_KEY,
+      secretAccessKey: type === 'public' ? process.env.AWS_S3_KEY_SECRET_PUBLIC : process.env.AWS_S3_KEY_SECRET,
+      region: type === 'public' ? process.env.AWS_S3_REGION_PUBLIC : process.env.AWS_S3_REGION,
     });
   }
 }
