@@ -35,12 +35,10 @@ export class UsersService {
           'officeName',
         ],
         searchableColumn: [
-          'id',
           'username',
           'email',
           'name',
           'roleName',
-          'officeName',
         ],
         filterableColumn: ['isActive', 'roleId', 'officeId'],
       },
