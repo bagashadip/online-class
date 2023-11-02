@@ -65,8 +65,8 @@ model Place {
   facility        Json?
   otherFacility   String?     @db.Text
   isActive        Boolean     @default(true)
-  picture         String?     @db.VarChar(255)
-  availableTime  DateTime[]
+  picture         String[]     @db.VarChar(255)
+  availableTime   DateTime[]
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
@@ -244,13 +244,13 @@ model CourseStudent {
 }
 
 model Documentation {
-  id        String   @id @default(uuid()) @db.Uuid
-  courseId  String   @db.Uuid
-  mediaFile String   @db.VarChar(255)
-  material  String   @db.Text
-  status    String   @db.VarChar(100)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id        String     @id @default(uuid()) @db.Uuid
+  courseId  String     @db.Uuid
+  mediaFile String[]   @db.VarChar(255)
+  material  String     @db.Text
+  status    String     @db.VarChar(100)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
   course Course @relation(fields: [courseId], references: [id])
 

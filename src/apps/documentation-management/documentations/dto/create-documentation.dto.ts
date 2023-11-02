@@ -10,7 +10,7 @@ export class CreateDocumentationDto {
     courseId: string;
 
     @ApiProperty()
-    mediaFile: string;
+    mediaFile: string[];
 
     @ApiProperty()
     material: string;

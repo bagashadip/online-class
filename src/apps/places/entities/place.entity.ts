@@ -29,7 +29,7 @@ export class PlaceEntity implements Place {
     isActive: boolean;
 
     @ApiProperty()
-    picture: string | null;
+    picture: string[];
 
     @ApiProperty()
     availableTime: Date[];

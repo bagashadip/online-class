@@ -9,7 +9,7 @@ export class DocumentationEntity implements Documentation {
     courseId: string;
 
     @ApiProperty()
-    mediaFile: string;
+    mediaFile: string[];
 
     @ApiProperty()
     material: string;

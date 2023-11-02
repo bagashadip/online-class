@@ -53,7 +53,7 @@ CREATE TABLE "places" (
     "facility" JSONB,
     "otherFacility" TEXT,
     "isActive" BOOLEAN NOT NULL DEFAULT true,
-    "picture" VARCHAR(255),
+    "picture" VARCHAR(255)[],
     "availableTime" TIMESTAMP(3)[],
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -215,7 +215,7 @@ CREATE TABLE "course_students" (
 CREATE TABLE "documentations" (
     "id" UUID NOT NULL,
     "courseId" UUID NOT NULL,
-    "mediaFile" VARCHAR(255) NOT NULL,
+    "mediaFile" VARCHAR(255)[] NOT NULL,
     "material" TEXT NOT NULL,
     "status" VARCHAR(100),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
