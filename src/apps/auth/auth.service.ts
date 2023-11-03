@@ -280,7 +280,7 @@ export class AuthService {
     if (createStudent) {
       const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
       const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '5m' });
-      const url = `${urlHost}/public-api/verify-account/${token}`;
+      const url = `http://192.168.11.189:30080/activation-account?token=${token}`;
 
       const email = user.email;
       const subject = 'Aktivasi Akun Kelas Bersama by Jakarta Smart City';

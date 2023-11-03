@@ -56,13 +56,8 @@ export class PublicApiController {
 
   @Get('verify-account/:token')
   @ApiExcludeEndpoint()
-  @Redirect('http://192.168.11.189:30080/login', HttpStatus.TEMPORARY_REDIRECT)
   async verifyAccount(@Param('token') token: string) {
-    const verifyAccount = await this.publicApiService.verifyAccount(token);
-
-    if (verifyAccount.status === 1) {
-      return { url: 'http://192.168.11.189:30080/login' };
-    }
+    return await this.publicApiService.verifyAccount(token);
   }
 
   @Post('file-upload')
