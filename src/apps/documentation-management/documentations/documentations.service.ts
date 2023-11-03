@@ -25,8 +25,8 @@ export class DocumentationsService {
       JOIN users u ON u."id" = t."userId"
       `,
       {
-        orderableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status', 'createdAt'],
-        searchableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
+        orderableColumn: ['id', 'courseId', 'courseName', 'teacherName', 'status', 'createdAt'],
+        searchableColumn: ['courseName', 'teacherName', 'status'],
       },
       {
         ...params,

@@ -18,8 +18,8 @@ export class DocumentationsService {
       `
       SELECT d."id", d."courseId", d."mediaFile", d."material", d."status", d."createdAt" FROM documentations d`,
       {
-        orderableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
-        searchableColumn: ['id', 'courseId', 'mediaFile', 'material', 'status'],
+        orderableColumn: ['id', 'courseId', 'courseName', 'teacherName', 'status', 'createdAt'],
+        searchableColumn: ['courseName', 'teacherName', 'status'],
       },
       {
         ...params,
