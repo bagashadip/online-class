@@ -35,6 +35,10 @@ export class CreateUserDto {
   address: string | null;
 
   @ApiProperty()
+  @IsOptional()
+  profilePicture: string | null;
+
+  @ApiProperty()
   @IsBoolean({ message: 'IsActive must be a boolean' })
   @IsOptional()
   isActive: boolean;

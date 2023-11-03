@@ -23,6 +23,9 @@ export class UserEntity implements User {
   address: string | null;
 
   @ApiProperty()
+  profilePicture: string | null;
+
+  @ApiProperty()
   isActive: boolean;
 
   @ApiProperty()

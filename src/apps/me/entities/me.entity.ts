@@ -17,6 +17,9 @@ export class MeEntity {
   address: string | null;
 
   @ApiProperty()
+  profilePicture: string | null;
+
+  @ApiProperty()
   isActive: boolean;
 
   @ApiProperty()

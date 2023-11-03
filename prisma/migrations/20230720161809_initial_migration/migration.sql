@@ -34,6 +34,7 @@ CREATE TABLE "users" (
     "password" VARCHAR(255) NOT NULL,
     "phone" VARCHAR(20),
     "address" TEXT,
+    "profilePicture" TEXT,
     "isActive" BOOLEAN NOT NULL DEFAULT false,
     "roleId" VARCHAR(100),
     "officeId" VARCHAR(100),
