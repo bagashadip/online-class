@@ -30,13 +30,8 @@ export class StudentsService {
           'createdAt'
         ],
         searchableColumn: [
-          'id',
-          'userId',
           'studentName',
-          'studentEmail',
-          'genre',
-          'birthDate',
-          'identityNumber',
+          'studentEmail'
         ]
       },
       {
