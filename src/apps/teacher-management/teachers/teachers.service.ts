@@ -46,6 +46,9 @@ export class TeachersService {
           'name',
           'status',
           'registerType'
+        ],
+        filterableColumn: [
+          'status'
         ]
       },
       {
