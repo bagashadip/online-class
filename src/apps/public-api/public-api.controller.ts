@@ -55,7 +55,6 @@ export class PublicApiController {
   }
 
   @Get('verify-account/:token')
-  @ApiExcludeEndpoint()
   async verifyAccount(@Param('token') token: string) {
     return await this.publicApiService.verifyAccount(token);
   }
