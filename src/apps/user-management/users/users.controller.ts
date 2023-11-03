@@ -29,6 +29,7 @@ import {
 } from '@utils/casl/permissions.guard';
 import { JwtAuthGuard } from '@apps/auth/guards/jwt-auth.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 @Controller('users')
 @ApiTags('Users')
@@ -75,14 +76,9 @@ export class UsersController {
   @Patch('change-password/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'user-management:users'])
-  @ApiOkResponse({ type: UserEntity })
-  updatePassword(@Param('id') id: string, @Body() data: any) {
-    if (!data.password) {
-      throw new BadRequestException('Password is required');
-    }
-    return this.usersService.update(id, {
-      password: data?.password,
-    });
+  @ApiOkResponse({ type: ChangePasswordDto })
+  updatePassword(@Param('id') id: string, @Body() changePasswordDto: ChangePasswordDto) {
+    return this.usersService.changePassword(id, changePasswordDto.oldPassword, changePasswordDto.newPassword);
   }
 
   @Patch(':id')
