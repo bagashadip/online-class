@@ -128,7 +128,7 @@ export class CourseStudentsService {
       },
     });
 
-    if (isRegisteredCourse) {
+    if (isRegisteredCourse && isRegisteredCourse.status !== 'reject') {
       throw new BadRequestException('You are registered in this class.');
     }
 
@@ -143,11 +143,24 @@ export class CourseStudentsService {
       throw new BadRequestException('Class capacity is full.');
     }
 
-    const registerCourse = await this.prisma.courseStudent.create({
-      data: {
-        ...createCourseStudentDto,
-      },
-    });
+    let registerCourse = null;
+
+    if (isRegisteredCourse && isRegisteredCourse.status === 'reject') {
+      registerCourse = await this.prisma.courseStudent.update({
+        where: {
+          id: isRegisteredCourse.id
+        },
+        data: {
+          ...createCourseStudentDto
+        }
+      });
+    } else {
+      registerCourse = await this.prisma.courseStudent.create({
+        data: {
+          ...createCourseStudentDto,
+        },
+      });
+    }
 
     if (registerCourse) {
       const email = student.user.email;
