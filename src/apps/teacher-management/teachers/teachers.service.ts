@@ -165,6 +165,7 @@ export class TeachersService {
       const templateName = 'teacher-register-approved';
       const params = {
         "teacher_name": user.name,
+        "link_login": `${process.env.PORTAL_URL}/pengajar/login`
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
@@ -182,6 +183,7 @@ export class TeachersService {
       const templateName = 'teacher-register-reject';
       const params = {
         "teacher_name": user.name,
+        "link_pengajar": `${process.env.PORTAL_URL}/pengajar`
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,

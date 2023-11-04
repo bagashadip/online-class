@@ -280,7 +280,7 @@ export class AuthService {
     if (createStudent) {
       const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
       const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '5m' });
-      const url = `http://192.168.11.189:30080/activation-account?token=${token}`;
+      const url = `${process.env.PORTAL_URL}/activation-account?token=${token}`;
 
       const email = user.email;
       const subject = 'Aktivasi Akun Kelas Bersama by Jakarta Smart City';
@@ -446,10 +446,16 @@ export class AuthService {
     if (!user) {
       throw new BadRequestException('User not found');
     }
-
+    let envUrl = null;
+    if (user.student) {
+      envUrl = process.env.PORTAL_URL;
+    }
+    if (user.teacher) {
+      envUrl = process.env.CMS_URL;
+    }
     const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
     const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '10m' });
-    const url = `http://192.168.11.189:30080/change-password?token=${token}`;
+    const url = `${envUrl}/change-password?token=${token}`;
 
     const email = user.email;
     const subject = 'Konfirmasi reset password';

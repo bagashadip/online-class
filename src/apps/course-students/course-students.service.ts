@@ -258,6 +258,7 @@ export class CourseStudentsService {
       const params = {
         "student_name": student.user.name,
         "class_name": course.name,
+        "link_class": `${process.env.PORTAL_URL}/kelas`
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
