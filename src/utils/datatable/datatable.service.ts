@@ -270,7 +270,7 @@ export class DataTableService {
       }
     }
 
-    this.searchQuery = searchArrQuery.join(' OR ');
+    this.searchQuery = `(${searchArrQuery.join(' OR ')})`;
   }
 
   private buildQueryLimit() {
@@ -343,17 +343,27 @@ export class DataTableService {
           continue;
         } else if (['ade'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `'${value}'::DATE ${operator[op]} (SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column}) AND (SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column})`
+            `'${value}'::DATE ${
+              operator[op]
+            } (SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(
+              column,
+            )}) AS ${column}) AND (SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(
+              column,
+            )}) AS ${column})`,
           );
           continue;
         } else if (['ada'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `(SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column}) ${operator[op]} '${value}'::DATE`
+            `(SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(
+              column,
+            )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
           );
           continue;
         } else if (['adb'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `(SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(column)}) AS ${column}) ${operator[op]} '${value}'::DATE`
+            `(SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(
+              column,
+            )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
           );
           continue;
         } else if (
@@ -411,7 +421,7 @@ export class DataTableService {
     if (this.searchQuery || this.filterQuery || this.filterDateBetweenQuery) {
       query += ' WHERE ';
     }
-    query += this.searchQuery;
+    query += `${this.searchQuery}`;
     if (this.searchQuery && this.filterQuery) {
       query += ' AND ';
     }
@@ -427,8 +437,12 @@ export class DataTableService {
   }
 
   private removeSelectQueryAndReplaceWithCount() {
-    let query = this.selectQuery;
-    const selectQuery = query.split('FROM')[0];
+    let query = `${this.selectQuery}`;
+    const splitQuery = query.includes('FROM')
+      ? query.split('FROM')
+      : query.split('from');
+    const selectQuery = splitQuery[0];
+
     query = query.replace(selectQuery, 'SELECT COUNT(*) as total ');
     return query;
   }
