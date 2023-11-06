@@ -327,7 +327,6 @@ export class AuthService {
         username: user.username,
         email: user.email,
         roleId: user.roleId,
-        officeId: user.officeId,
       };
       return {
         token: this.jwtService.sign(payload),
@@ -341,9 +340,6 @@ export class AuthService {
           name: user.name,
           role: {
             ...user.role,
-          },
-          office: {
-            ...user.office,
           },
           teacher: {
             ...user.teacher
@@ -370,7 +366,6 @@ export class AuthService {
           email: user.email,
           name: user.name,
           roleId: user.role.id,
-          officeId: user.office.id,
         };
 
         return {
