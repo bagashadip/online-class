@@ -59,6 +59,7 @@ export class UsersService {
         name: true,
         phone: true,
         address: true,
+        profilePicture: true,
         role: {
           select: {
             id: true,
