@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsBoolean, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsBoolean, IsOptional, IsArray } from 'class-validator';
 
 export class CreateCourseDto {
   @ApiProperty()
@@ -36,7 +36,8 @@ export class CreateCourseDto {
   studentRequirement: string;
 
   @ApiProperty()
-  schedule: Date;
+  @IsArray()
+  schedule: string[];
 
   @ApiProperty()
   stateMentLetterFile: string;

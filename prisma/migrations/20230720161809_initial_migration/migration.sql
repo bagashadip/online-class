@@ -185,7 +185,7 @@ CREATE TABLE "courses" (
     "description" TEXT,
     "type" VARCHAR(100),
     "studentRequirement" TEXT,
-    "schedule" TIMESTAMP(3)[],
+    "schedule" date[],
     "stateMentLetterFile" VARCHAR(255),
     "isActive" BOOLEAN NOT NULL DEFAULT true,
     "rating" DOUBLE PRECISION DEFAULT 0,

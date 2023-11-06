@@ -345,23 +345,23 @@ export class DataTableService {
           filterArrQuery.push(
             `'${value}'::DATE ${
               operator[op]
-            } (SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(
+            } (SELECT MIN((TO_TIMESTAMP(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE) FROM unnest(${this.parseColumn(
               column,
-            )}) AS ${column}) AND (SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(
+            )}) AS ${column}) AND (SELECT MAX((TO_TIMESTAMP(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE) FROM unnest(${this.parseColumn(
               column,
             )}) AS ${column})`,
           );
           continue;
         } else if (['ada'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `(SELECT MIN(${column}::DATE) FROM unnest(${this.parseColumn(
+            `(SELECT MIN((TO_TIMESTAMP(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta') FROM unnest(${this.parseColumn(
               column,
             )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
           );
           continue;
         } else if (['adb'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `(SELECT MAX(${column}::DATE) FROM unnest(${this.parseColumn(
+            `(SELECT MAX((TO_TIMESTAMP(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta') FROM unnest(${this.parseColumn(
               column,
             )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
           );
