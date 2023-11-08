@@ -1,20 +1,20 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, ParseFilePipe, FileTypeValidator, MaxFileSizeValidator, UseGuards } from '@nestjs/common';
-import { FileUploadService } from '@/utils/s3/s3.service';
+import { S3Service } from '@/utils/s3/s3.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { FileUploadDto } from './dto/file-upload.dto';
 import { CheckPermissions, PermissionsGuard, Permissions } from '@/utils/casl/permissions.guard';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
-@Controller('file-upload')
-@ApiTags('File Upload')
+@Controller('s3')
+@ApiTags('AWS S3')
 @ApiBearerAuth('JWT')
-export class FileUploadController {
-  constructor(private readonly fileUploadService: FileUploadService) {}
+export class S3Controller {
+  constructor(private readonly s3Service: S3Service) {}
 
-  @Post()
+  @Post('file-upload')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'file-upload:file-upload'])
+  @CheckPermissions([Permissions.CREATE, 's3:file-upload'])
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   async upload(@UploadedFile(
@@ -25,6 +25,13 @@ export class FileUploadController {
       ],
   })
   ) file, @Body() fileUploadDto: FileUploadDto) {
-    return await this.fileUploadService.upload(file, 'private');
+    return await this.s3Service.upload(file, 'private');
+  }
+
+  @Get('download-file/:filename')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 's3:download-file'])
+  async getFile(@Param('filename') filename: string) {
+    return await this.s3Service.downloadFile(filename, 'private');
   }
 }

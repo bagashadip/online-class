@@ -2,7 +2,7 @@ import { S3 } from 'aws-sdk';
 import { Logger, Injectable } from '@nestjs/common';
 
 @Injectable()
-export class FileUploadService {
+export class S3Service {
   async upload(file, type: string) {
     const { originalname } = file;
     const bucketS3 = type === 'public' ? process.env.AWS_S3_BUCKET_PUBLIC : process.env.AWS_S3_BUCKET;
@@ -35,4 +35,46 @@ export class FileUploadService {
       region: type === 'public' ? process.env.AWS_S3_REGION_PUBLIC : process.env.AWS_S3_REGION,
     });
   }
+
+  async downloadFile(filename: string, type: string) {
+    const bucketS3 = type === 'public' ? process.env.AWS_S3_BUCKET_PUBLIC : process.env.AWS_S3_BUCKET;
+    const params = {
+      Bucket: bucketS3,
+      Key: filename,
+      Expires: 3600
+    }
+
+    const s3 = this.getS3(type);
+
+    return new Promise((resolve, reject) => {
+      s3.getSignedUrl('getObject', params, (err, data) => {
+        if (err) {
+          Logger.error(err);
+          reject(err.message);
+        }
+        console.log('presigned url', data);
+        resolve({url: data});
+      });
+    });
+  }
+
+  async getStreamFile(filename: string, type: string) {
+    const bucketS3 = type === 'public' ? process.env.AWS_S3_BUCKET_PUBLIC : process.env.AWS_S3_BUCKET;
+    const params = {
+        Bucket: bucketS3,
+        Key: filename
+    };
+    const s3 = this.getS3(type);
+
+    return new Promise((resolve, reject) => {
+        s3.getObject(params, (err, data) => {
+            if (err) {
+                Logger.error(err);
+                reject(err.message);
+            }
+            console.log(data);
+            resolve({url: data});
+        }).createReadStream;
+    });           
+}
 }

@@ -18,16 +18,15 @@ import { ApiConsumes, ApiExcludeEndpoint, ApiOkResponse, ApiTags, getSchemaPath 
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { CourseEntity } from '../courses/entities/course.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { FileUploadDto } from '../file-upload/dto/file-upload.dto';
-import { FileUploadService } from '@/utils/s3/s3.service';
-import { S3 } from 'aws-sdk';
+import { FileUploadDto } from '../s3/dto/file-upload.dto';
+import { S3Service } from '@/utils/s3/s3.service';
 
 @Controller('public-api')
 @ApiTags('Public API')
 export class PublicApiController {
   constructor(
     private readonly publicApiService: PublicApiService,
-    private readonly fileUploadService: FileUploadService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Get('courses')
@@ -59,7 +58,7 @@ export class PublicApiController {
     return await this.publicApiService.verifyAccount(token);
   }
 
-  @Post('file-upload')
+  @Post('s3/file-upload')
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
   async upload(@UploadedFile(
@@ -70,43 +69,11 @@ export class PublicApiController {
       ],
   })
   ) file, @Body() fileUploadDto: FileUploadDto) {
-    return await this.fileUploadService.upload(file, 'public');
+    return await this.s3Service.upload(file, 'public');
   }
 
-  @Get('get-image')
-  getImage(){
-    const s3 = this.getS3();
-    const presignedPutUrl = s3.getSignedUrl('putObject', {
-      Bucket: 'jslab-kelasbersama-public-dev',
-      Key: 'cdnlogo.com_instagram.png',
-    });
-    console.log('sending presigned url', presignedPutUrl);
-    return {url: presignedPutUrl};
-
-    // return new Promise((resolve, reject) => {
-    //   const s3 = this.getS3();
-    //   let params = { Bucket: 'jslab-kelasbersama-public-dev', Key: 'cdnlogo.com_instagram.png' };
-    //   s3.getObject(params, (err, obj) => {
-    //    if (err || !obj) {
-    //     reject(err);
-    //    } else {
-    //     s3.getSignedUrl("getObject", params, (err, url) => {
-    //      if (err) {
-    //       reject(err);
-    //      } else {
-    //       resolve(url.split("?")[0]);
-    //      }
-    //     }); // getSignedUrl
-    //    }
-    //   }); // getObject
-    //  });
-  }
-
-  getS3() {
-    return new S3({
-      accessKeyId: process.env.AWS_S3_ACCESS_KEY_PUBLIC,
-      secretAccessKey: process.env.AWS_S3_KEY_SECRET_PUBLIC,
-      region: process.env.AWS_S3_REGION_PUBLIC,
-    });
+  @Get('s3/download-file/:filename')
+  async getFile(@Param('filename') filename: string) {
+    return await this.s3Service.downloadFile(filename, 'public');
   }
 }

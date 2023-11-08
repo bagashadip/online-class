@@ -35,7 +35,6 @@ import { TeacherEntity } from './entities/teacher.entity';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { UpdateStatusTeacherDto } from './dto/update-status-teacher.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { FileUploadService } from '@/utils/s3/s3.service';
 
 @Controller('teachers')
 @ApiTags('Teachers')
@@ -44,7 +43,6 @@ import { FileUploadService } from '@/utils/s3/s3.service';
 export class TeachersController {
   constructor(
     private readonly teachersService: TeachersService,
-    private readonly fileUploadService: FileUploadService,
   ) {}
 
   @Get()
