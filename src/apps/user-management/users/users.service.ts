@@ -115,6 +115,7 @@ export class UsersService {
         officeId: true,
         isActive: true,
         password: true,
+        profilePicture: true,
         role: {
           select: {
             id: true,

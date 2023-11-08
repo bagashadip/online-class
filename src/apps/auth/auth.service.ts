@@ -326,6 +326,7 @@ export class AuthService {
         name: user.name,
         username: user.username,
         email: user.email,
+        profilePicture: user.profilePicture,
         roleId: user.roleId,
       };
       return {
@@ -338,6 +339,7 @@ export class AuthService {
           username: user.username,
           email: user.email,
           name: user.name,
+          profilePicture: user.profilePicture,
           role: {
             ...user.role,
           },
