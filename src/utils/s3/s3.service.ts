@@ -1,12 +1,14 @@
 import { S3 } from 'aws-sdk';
 import { Logger, Injectable } from '@nestjs/common';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class S3Service {
   async upload(file, type: string) {
     const { originalname } = file;
     const bucketS3 = type === 'public' ? process.env.AWS_S3_BUCKET_PUBLIC : process.env.AWS_S3_BUCKET;
-    return await this.uploadS3(file.buffer, bucketS3, originalname, type);
+    const fileName = uuidv4() + '.' + originalname.split('.').pop()
+    return await this.uploadS3(file.buffer, bucketS3, fileName, type);
   }
 
   async uploadS3(file, bucket, name, type) {
