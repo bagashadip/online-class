@@ -243,4 +243,25 @@ export const APPLICATIONS: Application[] = [
       },
     ]
   },
+  {
+    id: 's3',
+    name: 'File Upload',
+    description: 'File Upload',
+    modules: [
+      {
+        id: 'file-upload',
+        name: 'File Upload',
+        ability: [
+          Permissions.CREATE
+        ],
+      },
+      {
+        id: 'download-file',
+        name: 'File Upload',
+        ability: [
+          Permissions.READ
+        ],
+      },
+    ]
+  },
 ];
