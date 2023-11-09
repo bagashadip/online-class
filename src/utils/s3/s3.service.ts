@@ -7,8 +7,7 @@ export class S3Service {
   async upload(file, type: string) {
     const { originalname } = file;
     const bucketS3 = type === 'public' ? process.env.AWS_S3_BUCKET_PUBLIC : process.env.AWS_S3_BUCKET;
-    const fileName = uuidv4() + '.' + originalname.split('.').pop()
-    return await this.uploadS3(file.buffer, bucketS3, fileName, type);
+    return await this.uploadS3(file.buffer, bucketS3, originalname, type);
   }
 
   async uploadS3(file, bucket, name, type) {
