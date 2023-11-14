@@ -1,4 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
+import { RecaptchaMiddleware } from './middlewares/recaptcha.middleware';
+import { RecaptchaV3Service } from './utils/racaptcha-v3/recaptcha-v3.service';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -65,6 +67,13 @@ import { EmailNotifModule } from './apps/email-notif/email-notif.module';
     EmailNotifModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, RecaptchaV3Service],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    // Apply the RecaptchaMiddleware to the specific endpoint(s)
+    consumer.apply(RecaptchaMiddleware).forRoutes('auth/login');
+    consumer.apply(RecaptchaMiddleware).forRoutes('auth/register-student');
+    consumer.apply(RecaptchaMiddleware).forRoutes('auth/register-teacher');
+  }
+}

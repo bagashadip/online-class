@@ -26,7 +26,7 @@
   },
   "dependencies": {
     "@casl/ability": "^6.5.0",
-    "@nestjs/common": "^10.0.5",
+    "@nestjs/common": "^10.2.8",
     "@nestjs/core": "^10.0.5",
     "@nestjs/jwt": "^10.1.0",
     "@nestjs/passport": "^10.0.0",
@@ -36,6 +36,7 @@
     "@prisma/client": "^4.16.2",
     "@types/pdfkit": "^0.12.10",
     "aws-sdk": "^2.1482.0",
+    "axios": "^1.6.1",
     "bcrypt": "^5.1.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
