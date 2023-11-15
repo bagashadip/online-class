@@ -14,14 +14,16 @@ import idLocale from 'date-fns/locale/id';
 import { degrees, PDFDocument, rgb } from 'pdf-lib';
 import fontkit from 'fontkit';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
+import { Workbook, Worksheet } from 'exceljs';
+import { ExportDto } from './dto/export.dto';
 
 @Injectable()
 export class CourseStudentsService {
   constructor(
     private prisma: PrismaService,
     private dataTable: DataTableService,
-    private smtpEmailService: SmtpEmailService
-  ) { }
+    private smtpEmailService: SmtpEmailService,
+  ) {}
 
   async findAll(params?: DataTableDto, userId?: string) {
     let queryWhere = '';
@@ -102,8 +104,8 @@ export class CourseStudentsService {
     const course = await this.prisma.course.findFirst({
       where: { id: createCourseStudentDto.courseId },
       include: {
-        place: true
-      }
+        place: true,
+      },
     });
 
     if (!course) {
@@ -113,8 +115,8 @@ export class CourseStudentsService {
     const student = await this.prisma.student.findFirst({
       where: { id: createCourseStudentDto.studentId },
       include: {
-        user: true
-      }
+        user: true,
+      },
     });
 
     if (!student) {
@@ -135,8 +137,8 @@ export class CourseStudentsService {
     const studentTotal = await this.prisma.courseStudent.count({
       where: {
         courseId: course.id,
-        status: 'verified'
-      }
+        status: 'verified',
+      },
     });
 
     if (studentTotal >= course.place.capacity) {
@@ -148,11 +150,11 @@ export class CourseStudentsService {
     if (isRegisteredCourse && isRegisteredCourse.status === 'reject') {
       registerCourse = await this.prisma.courseStudent.update({
         where: {
-          id: isRegisteredCourse.id
+          id: isRegisteredCourse.id,
         },
         data: {
-          ...createCourseStudentDto
-        }
+          ...createCourseStudentDto,
+        },
       });
     } else {
       registerCourse = await this.prisma.courseStudent.create({
@@ -167,14 +169,14 @@ export class CourseStudentsService {
       const subject = 'Berhasil Mendaftar Kelas!';
       const templateName = 'student-class-verification';
       const params = {
-        "student_name": student.user.name,
-        "class_name": course.name,
+        student_name: student.user.name,
+        class_name: course.name,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
     }
 
@@ -216,7 +218,7 @@ export class CourseStudentsService {
 
   async changeStatus(id: string, changeStatusDto: ChangeStatusDto) {
     const courseStudent = await this.prisma.courseStudent.findFirst({
-      where: { id: id }
+      where: { id: id },
     });
 
     if (!courseStudent) {
@@ -226,8 +228,8 @@ export class CourseStudentsService {
     const course = await this.prisma.course.findFirst({
       where: { id: courseStudent.courseId },
       include: {
-        place: true
-      }
+        place: true,
+      },
     });
 
     if (!course) {
@@ -237,12 +239,14 @@ export class CourseStudentsService {
     const studentTotal = await this.prisma.courseStudent.count({
       where: {
         courseId: course.id,
-        status: 'verified'
-      }
+        status: 'verified',
+      },
     });
 
     if (studentTotal >= course.place.capacity) {
-      throw new BadRequestException('You cannot verify this student, because the class capacity is full.');
+      throw new BadRequestException(
+        'You cannot verify this student, because the class capacity is full.',
+      );
     }
 
     const courseStudentUpdate = await this.prisma.courseStudent.update({
@@ -256,11 +260,11 @@ export class CourseStudentsService {
 
     const student = await this.prisma.student.findFirst({
       where: {
-        id: courseStudent.studentId
+        id: courseStudent.studentId,
       },
       include: {
-        user: true
-      }
+        user: true,
+      },
     });
 
     /* Email Notif */
@@ -269,15 +273,15 @@ export class CourseStudentsService {
       const subject = 'Pendaftaran Kelas Ditolak';
       const templateName = 'student-class-reject';
       const params = {
-        "student_name": student.user.name,
-        "class_name": course.name,
-        "link_class": `${process.env.PORTAL_URL}/kelas`
+        student_name: student.user.name,
+        class_name: course.name,
+        link_class: `${process.env.PORTAL_URL}/kelas`,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
     }
 
@@ -286,14 +290,14 @@ export class CourseStudentsService {
       const subject = 'Pendaftaran Kelas Disetujui';
       const templateName = 'student-class-verified';
       const params = {
-        "student_name": student.user.name,
-        "class_name": course.name,
+        student_name: student.user.name,
+        class_name: course.name,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
     }
 
@@ -819,5 +823,88 @@ export class CourseStudentsService {
 
     const pdfBytes = await pdfDoc.save();
     return pdfBytes;
+  }
+
+  async export(
+    params?: ExportDto,
+    headers?: string[],
+    sheetName?: string,
+    userId?: string,
+  ) {
+    const count = await this.prisma.courseStudent.count();
+    params['perPage'] = count;
+    let queryWhere = '';
+    const user = await this.prisma.$queryRaw`
+      SELECT u."id", s."id" as "studentId", u."name"
+      FROM users u
+      JOIN students s ON s."userId" = u."id"
+      WHERE u."id" = CAST(${userId} AS UUID)
+    `;
+
+    if (Array.isArray(user) && user.length !== 0) {
+      if (params.hasOwnProperty('filter')) {
+        queryWhere = `AND cs."studentId" = '${user[0].studentId}'`;
+      } else {
+        queryWhere = `WHERE cs."studentId" = '${user[0].studentId}'`;
+      }
+    }
+
+    this.dataTable.fromQuery(
+      `
+      SELECT cs."createdAt", u."name" as "studentName", c."name" as "courseName", cs."status" as "courseStatus"
+      FROM course_students cs
+      JOIN courses c on c."id" = cs."courseId"
+      JOIN course_categories cc on cc."id" = c."courseCategoryId"
+      JOIN students s on s."id" = cs."studentId"
+      JOIN teachers t on t."id" = c."teacherId"
+      JOIN places p on p."id" = c."placeId"
+      JOIN users u on u."id" = s."userId"
+      JOIN users u_teacher ON u_teacher."id" = t."userId" ${queryWhere}`,
+      {
+        orderableColumn: [
+          'studentName',
+          'courseName',
+          'categoryName',
+          'courseStatus',
+          'createdAt',
+        ],
+        searchableColumn: [
+          'studentName',
+          'courseName',
+          'categoryName',
+          'courseStatus',
+        ],
+        filterableColumn: [
+          'courseStatus',
+          'schedule',
+          'studentName',
+          'courseName',
+        ],
+      },
+      {
+        ...params,
+      },
+    );
+
+    const result = await this.dataTable.execute();
+    const data = result.data;
+    const workbook = new Workbook();
+    const worksheet: Worksheet = workbook.addWorksheet(sheetName);
+
+    // Add headers
+    const headerRow = worksheet.addRow(headers);
+    headerRow.font = { bold: true };
+    headerRow.alignment = { horizontal: 'center' };
+
+    // Add data
+    data.forEach((row) => {
+      const rowData = Object.values(row);
+      worksheet.addRow(rowData);
+    });
+
+    // Create a buffer with the Excel file
+    const buffer = await workbook.xlsx.writeBuffer();
+
+    return buffer as any;
   }
 }

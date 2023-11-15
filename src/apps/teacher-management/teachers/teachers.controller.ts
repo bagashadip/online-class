@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Query,
+  Res,
   UseInterceptors,
   UploadedFile,
   Request
@@ -35,6 +36,8 @@ import { TeacherEntity } from './entities/teacher.entity';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { UpdateStatusTeacherDto } from './dto/update-status-teacher.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ExportDto } from './dto/export.dto';
+import { Response } from 'express';
 
 @Controller('teachers')
 @ApiTags('Teachers')
@@ -72,6 +75,28 @@ export class TeachersController {
   @ApiCreatedResponse({ type: TeacherEntity })
   create(@Body() createTeacherDto: CreateTeacherDto) {
     return this.teachersService.create(createTeacherDto);
+  }
+
+  @Get('export')
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @CheckPermissions([Permissions.READ, 'teacher-management:teachers'])
+  async export(@Res() res: Response, @Query() query: ExportDto) {
+    const headers = [
+      'Waktu Pengajuan',
+      'Nama Lengkap',
+      'Jenis Pengajar',
+      'Status',
+    ]; // Replace with your column names
+    const sheetName = 'Sheet1';
+    const buffer = await this.teachersService.export(query, headers, sheetName);
+
+    res.set({
+      'Content-Type':
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename=pengajar.xlsx',
+    });
+
+    res.send(buffer);
   }
 
   @Get(':id')

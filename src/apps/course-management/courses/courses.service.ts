@@ -6,13 +6,15 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 import { ChangeStatusCourseDto } from './dto/change-status-course.dto';
 import { join } from 'path';
-import HTMLtoDOCX from "html-to-docx";
+import HTMLtoDOCX from 'html-to-docx';
 import { promises as fs } from 'fs';
 import { format } from 'date-fns';
 import idLocale from 'date-fns/locale/id';
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
-import fontkit  from 'fontkit';
+import fontkit from 'fontkit';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
+import { Workbook, Worksheet } from 'exceljs';
+import { ExportDto } from './dto/export.dto';
 
 @Injectable()
 export class CoursesService {
@@ -40,11 +42,21 @@ export class CoursesService {
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
         searchableColumn: ['name', 'teacherName', 'status'],
-        filterableColumn: ['id', 'name', 'phone', 'status', 'teacherId', 'courseStatusId', 'courseCategoryId', 'type', 'schedule']
+        filterableColumn: [
+          'id',
+          'name',
+          'phone',
+          'status',
+          'teacherId',
+          'courseStatusId',
+          'courseCategoryId',
+          'type',
+          'schedule',
+        ],
       },
       {
         ...params,
-      }
+      },
     );
 
     return this.dataTable.execute();
@@ -66,7 +78,7 @@ export class CoursesService {
       LEFT JOIN documentations d ON d."courseId" = c."id"
       WHERE c."id" = CAST(${id} AS UUID)
     `;
-    
+
     if (!course) {
       throw new BadRequestException('Course not found');
     }
@@ -84,7 +96,7 @@ export class CoursesService {
 
   async create(createCourseDto: CreateCourseDto) {
     const teacher = await this.prisma.teacher.findFirst({
-      where: { id: createCourseDto.teacherId }
+      where: { id: createCourseDto.teacherId },
     });
 
     if (!teacher) {
@@ -92,7 +104,7 @@ export class CoursesService {
     }
 
     const category = await this.prisma.courseCategory.findFirst({
-      where: { id: createCourseDto.courseCategoryId }
+      where: { id: createCourseDto.courseCategoryId },
     });
 
     if (!category) {
@@ -100,13 +112,13 @@ export class CoursesService {
     }
 
     const place = await this.prisma.place.findFirst({
-      where: { id: createCourseDto.placeId }
+      where: { id: createCourseDto.placeId },
     });
 
     if (!place) {
       throw new BadRequestException('Place not found');
     }
-    
+
     createCourseDto.isActive = false;
     createCourseDto.courseStatusId = 'pending';
     return this.prisma.course.create({
@@ -122,9 +134,7 @@ export class CoursesService {
     });
 
     if (!courseIsExists) {
-      throw new BadRequestException(
-        'Course not found',
-      );
+      throw new BadRequestException('Course not found');
     }
 
     return this.prisma.course.update({
@@ -151,7 +161,7 @@ export class CoursesService {
 
   async changeStatus(id: string, changeStatusCourseDto: ChangeStatusCourseDto) {
     const status = await this.prisma.courseStatus.findUnique({
-      where: { id: changeStatusCourseDto.status }
+      where: { id: changeStatusCourseDto.status },
     });
 
     if (!status) {
@@ -169,11 +179,11 @@ export class CoursesService {
 
     const teacher = await this.prisma.teacher.findFirst({
       where: {
-        id: courseUpdate.teacherId
+        id: courseUpdate.teacherId,
       },
       include: {
-        user: true
-      }
+        user: true,
+      },
     });
 
     if (changeStatusCourseDto.status === 'verified_by_head') {
@@ -182,15 +192,15 @@ export class CoursesService {
       const subject = 'Pengajuan Sesi Kelas Disetujui';
       const templateName = 'teacher-class-approved';
       const params = {
-        "teacher_name": teacher.user.name,
-        "class_name": courseUpdate.name,
-        "link_login": `${process.env.CMS_URL}/pengajar/login`
+        teacher_name: teacher.user.name,
+        class_name: courseUpdate.name,
+        link_login: `${process.env.CMS_URL}/pengajar/login`,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
     }
@@ -201,15 +211,15 @@ export class CoursesService {
       const subject = 'Pengajuan Sesi Kelas Ditolak';
       const templateName = 'teacher-class-rejected';
       const params = {
-        "teacher_name": teacher.user.name,
-        "class_name": courseUpdate.name,
-        "link_login": `${process.env.PORTAL_URL}/pengajar/login`
+        teacher_name: teacher.user.name,
+        class_name: courseUpdate.name,
+        link_login: `${process.env.PORTAL_URL}/pengajar/login`,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
     }
@@ -218,8 +228,7 @@ export class CoursesService {
       return {
         status: 1,
         message:
-          'Status status has been updated to ' +
-          changeStatusCourseDto.status,
+          'Status status has been updated to ' + changeStatusCourseDto.status,
       };
     }
   }
@@ -232,27 +241,33 @@ export class CoursesService {
           place: {
             select: {
               id: true,
-              name: true
-            }
+              name: true,
+            },
           },
           teacher: {
             select: {
               id: true,
               identityNumber: true,
-            }
+            },
           },
-        }
+        },
       });
 
       if (!course) {
         throw new BadRequestException('Course not found');
       }
-      
+
       if (course.courseStatusId !== 'verified_by_head') {
-        throw new BadRequestException('Course should be verified by Head for generating Surat Tugas.');
+        throw new BadRequestException(
+          'Course should be verified by Head for generating Surat Tugas.',
+        );
       }
 
-      const templatePath = join(__dirname, '../../../../', '../assets/templates/surat-tugas.html');
+      const templatePath = join(
+        __dirname,
+        '../../../../',
+        '../assets/templates/surat-tugas.html',
+      );
       let template = await fs.readFile(templatePath, 'utf8');
       if (!template) {
         throw new BadRequestException('Empty HTML template content');
@@ -260,45 +275,54 @@ export class CoursesService {
 
       let courseDate = null;
       if (course.schedule[0]) {
-        const startDate = format(new Date(course.schedule[0]), 'dd MMMM yyyy',{ locale: idLocale });
+        const startDate = format(new Date(course.schedule[0]), 'dd MMMM yyyy', {
+          locale: idLocale,
+        });
         courseDate = startDate.toString();
       }
 
       if (course.schedule[1]) {
-        const endDate = format(new Date(course.schedule[1]), 'dd MMMM yyyy',{ locale: idLocale });
+        const endDate = format(new Date(course.schedule[1]), 'dd MMMM yyyy', {
+          locale: idLocale,
+        });
         courseDate = courseDate + ' s/d ' + endDate.toString();
       }
 
-      const releaseDate = format(new Date(), 'dd MMMM yyyy',{ locale: idLocale });
+      const releaseDate = format(new Date(), 'dd MMMM yyyy', {
+        locale: idLocale,
+      });
       let nikOrNibVal = null;
       let teacherOrCompany = null;
-      
-      template = template.replace(/{title}/g, '<b>'+course.name.toUpperCase()+'</b>');
+
+      template = template.replace(
+        /{title}/g,
+        '<b>' + course.name.toUpperCase() + '</b>',
+      );
       template = template.replace('{course_date}', courseDate);
       template = template.replace('{release_date}', releaseDate);
       if (course.place) {
         template = template.replace('{place}', course.place.name);
       }
-      
+
       const isOrganization = await this.prisma.teacherOrganization.findFirst({
         where: {
-          teacherId: course.teacherId
-        }
+          teacherId: course.teacherId,
+        },
       });
 
       if (!isOrganization) {
         nikOrNibVal = course.teacher.identityNumber;
         const teacher = await this.prisma.teacher.findUnique({
           where: {
-            id: course.teacherId
+            id: course.teacherId,
           },
           include: {
             user: {
               select: {
-                name: true
-              }
-            }
-          }
+                name: true,
+              },
+            },
+          },
         });
 
         if (!teacher) {
@@ -310,8 +334,11 @@ export class CoursesService {
         nikOrNibVal = isOrganization.nib;
         teacherOrCompany = isOrganization.companyName;
       }
-      template = template.replace('{nik_or_nib_val}', nikOrNibVal)
-      template = template.replace('{nik_or_nib}', isOrganization ? 'NIB' : 'NIK');
+      template = template.replace('{nik_or_nib_val}', nikOrNibVal);
+      template = template.replace(
+        '{nik_or_nib}',
+        isOrganization ? 'NIB' : 'NIK',
+      );
       template = template.replace('{individu_or_company}', teacherOrCompany);
 
       const { buffer } = await HTMLtoDOCX(template);
@@ -319,7 +346,6 @@ export class CoursesService {
     } catch (error) {
       throw new BadRequestException(`${error.message}`);
     }
-
   }
 
   async generateCertificate(userId: string, courseId: string) {
@@ -330,7 +356,7 @@ export class CoursesService {
       LEFT JOIN teacher_organizations tor ON tor."teacherId" = t."id"
       WHERE u."id" = CAST(${userId} AS UUID)
     `;
-    
+
     if (!user) {
       throw new BadRequestException('Teacher not found');
     }
@@ -338,17 +364,19 @@ export class CoursesService {
     const teacherId = user[0].teacherId;
     const registerType = user[0].registerType;
     const course = await this.prisma.course.findFirst({
-      where: { id: courseId, teacherId: teacherId}
+      where: { id: courseId, teacherId: teacherId },
     });
 
     if (!course) {
       throw new BadRequestException('Course not found');
     }
-    
+
     if (course.courseStatusId !== 'verified_by_head') {
-      throw new BadRequestException('Course status must be verified by the head')
+      throw new BadRequestException(
+        'Course status must be verified by the head',
+      );
     }
-    
+
     const schedule = course.schedule;
     const dateObjects = schedule.map((date) => new Date(date));
 
@@ -365,39 +393,79 @@ export class CoursesService {
     pdfDoc.registerFontkit(fontkit);
 
     // Load a custom font (you can also use standard fonts)
-    const cookieRegularPath = join(__dirname, '../../../../', '../assets/certificate/fonts/Cookie-Regular.ttf');
+    const cookieRegularPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/fonts/Cookie-Regular.ttf',
+    );
     const cookieRegularBytes = await fs.readFile(cookieRegularPath);
     const cookieRegularFont = await pdfDoc.embedFont(cookieRegularBytes);
 
-    const circularStdBookPath = join(__dirname, '../../../../', '../assets/certificate/fonts/CircularStd-Book.otf');
+    const circularStdBookPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/fonts/CircularStd-Book.otf',
+    );
     const circularStdBookBytes = await fs.readFile(circularStdBookPath);
     const circularStdBookFont = await pdfDoc.embedFont(circularStdBookBytes);
 
-    const circularStdBoldPath = join(__dirname, '../../../../', '../assets/certificate/fonts/CircularStd-Bold.otf');
+    const circularStdBoldPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/fonts/CircularStd-Bold.otf',
+    );
     const circularStdBoldBytes = await fs.readFile(circularStdBoldPath);
     const circularStdBoldFont = await pdfDoc.embedFont(circularStdBoldBytes);
 
-    const circularStdBlackPath = join(__dirname, '../../../../', '../assets/certificate/fonts/CircularStd-Black.otf');
+    const circularStdBlackPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/fonts/CircularStd-Black.otf',
+    );
     const circularStdBlackBytes = await fs.readFile(circularStdBlackPath);
     const circularStdBlackFont = await pdfDoc.embedFont(circularStdBlackBytes);
 
     // Load an image to use as the background
-    const backgroundPath = join(__dirname, '../../../../', '../assets/certificate/background.png');
+    const backgroundPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/background.png',
+    );
     const backgroundImageBytes = await fs.readFile(backgroundPath);
 
-    const dkiPath = join(__dirname, '../../../../', '../assets/certificate/dki-logo.png');
+    const dkiPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/dki-logo.png',
+    );
     const dkiImageBytes = await fs.readFile(dkiPath);
 
-    const jscPath = join(__dirname, '../../../../', '../assets/certificate/jsc-logo.png');
+    const jscPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/jsc-logo.png',
+    );
     const jscImageBytes = await fs.readFile(jscPath);
 
-    const barcodePath = join(__dirname, '../../../../', '../assets/certificate/barcode.png');
+    const barcodePath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/barcode.png',
+    );
     const barcodeImageBytes = await fs.readFile(barcodePath);
 
-    const bottomLeftPath = join(__dirname, '../../../../', '../assets/certificate/bottom-left.png');
+    const bottomLeftPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/bottom-left.png',
+    );
     const bottomLeftImageBytes = await fs.readFile(bottomLeftPath);
 
-    const bottomRightPath = join(__dirname, '../../../../', '../assets/certificate/bottom-right.png');
+    const bottomRightPath = join(
+      __dirname,
+      '../../../../',
+      '../assets/certificate/bottom-right.png',
+    );
     const bottomRightImageBytes = await fs.readFile(bottomRightPath);
 
     const backgroundImage = await pdfDoc.embedPng(backgroundImageBytes);
@@ -459,7 +527,10 @@ export class CoursesService {
 
     // Add Diberikan Kepada text
     page.drawText('Diberikan Kepada:', {
-      x: (width - circularStdBookFont.widthOfTextAtSize('Diberikan Kepada:', 11)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize('Diberikan Kepada:', 11)) /
+        2,
       y: height - 100 - 11,
       size: 11,
       font: circularStdBookFont,
@@ -468,7 +539,8 @@ export class CoursesService {
     });
 
     // Add Name text
-    const certName = registerType === 'individu' ? user[0].name : user[0].companyName;
+    const certName =
+      registerType === 'individu' ? user[0].name : user[0].companyName;
     page.drawText(certName, {
       x: (width - cookieRegularFont.widthOfTextAtSize(certName, 37)) / 2,
       y: height - 110 - 37,
@@ -492,7 +564,13 @@ export class CoursesService {
 
     // Add detail text
     page.drawText('atas partisipasinya sebagai ', {
-      x: (width - circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai Pemateri', 14)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize(
+            'atas partisipasinya sebagai Pemateri',
+            14,
+          )) /
+        2,
       y: height - 180 - 14,
       size: 14,
       font: circularStdBookFont,
@@ -500,11 +578,21 @@ export class CoursesService {
       rotate: degrees(0),
     });
 
-
     // Draw the "Pemateri" part with the custom font
-    const textX = (width - circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai Pemateri', 14)) / 2;
+    const textX =
+      (width -
+        circularStdBookFont.widthOfTextAtSize(
+          'atas partisipasinya sebagai Pemateri',
+          14,
+        )) /
+      2;
     page.drawText('Pemateri', {
-      x: textX + circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai ', 14),
+      x:
+        textX +
+        circularStdBookFont.widthOfTextAtSize(
+          'atas partisipasinya sebagai ',
+          14,
+        ),
       y: height - 180 - 14,
       size: 14,
       font: circularStdBlackFont,
@@ -514,7 +602,13 @@ export class CoursesService {
 
     // Add detail text
     page.drawText('untuk program ', {
-      x: (width - circularStdBookFont.widthOfTextAtSize('untuk program Kelas Bersama Jakarta Smart City', 14)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize(
+            'untuk program Kelas Bersama Jakarta Smart City',
+            14,
+          )) /
+        2,
       y: height - 200 - 14,
       size: 14,
       font: circularStdBookFont,
@@ -523,9 +617,17 @@ export class CoursesService {
     });
 
     // custom font for Kelas Bersama Jakarta Smart City
-    const textXkBJsc = (width - circularStdBookFont.widthOfTextAtSize('untuk program Kelas Bersama Jakarta Smart City', 14)) / 2;
+    const textXkBJsc =
+      (width -
+        circularStdBookFont.widthOfTextAtSize(
+          'untuk program Kelas Bersama Jakarta Smart City',
+          14,
+        )) /
+      2;
     page.drawText('Kelas Bersama Jakarta Smart City', {
-      x: textXkBJsc + circularStdBookFont.widthOfTextAtSize('untuk program ', 14),
+      x:
+        textXkBJsc +
+        circularStdBookFont.widthOfTextAtSize('untuk program ', 14),
       y: height - 200 - 14,
       size: 14,
       font: circularStdBlackFont,
@@ -536,7 +638,13 @@ export class CoursesService {
     // Add detail text
     const certClassName = course.name;
     page.drawText('di sesi kelas ', {
-      x: (width - circularStdBookFont.widthOfTextAtSize(`${'di sesi kelas'} ${certClassName}`, 14)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize(
+            `${'di sesi kelas'} ${certClassName}`,
+            14,
+          )) /
+        2,
       y: height - 220 - 14,
       size: 14,
       font: circularStdBookFont,
@@ -545,9 +653,17 @@ export class CoursesService {
     });
 
     // custom font for nama kelas
-    const textNamaKelas = (width - circularStdBookFont.widthOfTextAtSize(`${'di sesi kelas'} ${certClassName}`, 14)) / 2;
+    const textNamaKelas =
+      (width -
+        circularStdBookFont.widthOfTextAtSize(
+          `${'di sesi kelas'} ${certClassName}`,
+          14,
+        )) /
+      2;
     page.drawText(certClassName, {
-      x: textNamaKelas + circularStdBookFont.widthOfTextAtSize('di sesi kelas ', 14),
+      x:
+        textNamaKelas +
+        circularStdBookFont.widthOfTextAtSize('di sesi kelas ', 14),
       y: height - 220 - 14,
       size: 14,
       font: circularStdBlackFont,
@@ -556,9 +672,17 @@ export class CoursesService {
     });
 
     // Add detail text
-    const releaseDate = format(new Date(courseDate), 'dd MMMM yyyy',{ locale: idLocale });
+    const releaseDate = format(new Date(courseDate), 'dd MMMM yyyy', {
+      locale: idLocale,
+    });
     page.drawText('Jakarta, ' + releaseDate, {
-      x: (width - circularStdBoldFont.widthOfTextAtSize('Jakarta, '  + releaseDate, 11)) / 2,
+      x:
+        (width -
+          circularStdBoldFont.widthOfTextAtSize(
+            'Jakarta, ' + releaseDate,
+            11,
+          )) /
+        2,
       y: height - 265 - 11,
       size: 11,
       font: circularStdBoldFont,
@@ -567,7 +691,13 @@ export class CoursesService {
     });
 
     page.drawText('Kepala BLUD Jakarta Smart City', {
-      x: (width - circularStdBoldFont.widthOfTextAtSize('Kepala BLUD Jakarta Smart City', 11)) / 2,
+      x:
+        (width -
+          circularStdBoldFont.widthOfTextAtSize(
+            'Kepala BLUD Jakarta Smart City',
+            11,
+          )) /
+        2,
       y: height - 280 - 11,
       size: 11,
       font: circularStdBoldFont,
@@ -578,14 +708,20 @@ export class CoursesService {
     // Add barcode on top right
     page.drawImage(barcodeImage, {
       x: (width - 55) / 2,
-      y: height - 300 - 55, 
+      y: height - 300 - 55,
       width: 55,
       height: 55,
     });
 
     // Yudhis
     page.drawText('Yudhistira Nugraha, DPhil', {
-      x: (width - circularStdBoldFont.widthOfTextAtSize('Yudhistira Nugraha, DPhil', 11)) / 2,
+      x:
+        (width -
+          circularStdBoldFont.widthOfTextAtSize(
+            'Yudhistira Nugraha, DPhil',
+            11,
+          )) /
+        2,
       y: height - 360 - 11,
       size: 11,
       font: circularStdBoldFont,
@@ -595,5 +731,60 @@ export class CoursesService {
 
     const pdfBytes = await pdfDoc.save();
     return pdfBytes;
+  }
+
+  async export(params?: ExportDto, headers?: string[], sheetName?: string) {
+    const count = await this.prisma.course.count();
+    params['perPage'] = count;
+    this.dataTable.fromQuery(
+      `
+      SELECT c."createdAt", c."name", u."name" as "teacherName", cs."name" as "status"
+      FROM courses c
+      JOIN course_categories cc on cc."id" = c."courseCategoryId"
+      JOIN course_statuses cs on cs."id" = c."courseStatusId"
+      JOIN places p on p."id" = c."placeId"
+      JOIN teachers t on t."id" = c."teacherId"
+      JOIN users u ON u."id" = t."userId"
+      LEFT JOIN documentations d ON d."courseId" = c."id"`,
+      {
+        orderableColumn: ['id', 'name', 'address', 'createdAt'],
+        searchableColumn: ['name', 'teacherName', 'status'],
+        filterableColumn: [
+          'id',
+          'name',
+          'phone',
+          'status',
+          'teacherId',
+          'courseStatusId',
+          'courseCategoryId',
+          'type',
+          'schedule',
+        ],
+      },
+      {
+        ...params,
+      },
+    );
+
+    const result = await this.dataTable.execute();
+    const data = result.data;
+    const workbook = new Workbook();
+    const worksheet: Worksheet = workbook.addWorksheet(sheetName);
+
+    // Add headers
+    const headerRow = worksheet.addRow(headers);
+    headerRow.font = { bold: true };
+    headerRow.alignment = { horizontal: 'center' };
+
+    // Add data
+    data.forEach((row) => {
+      const rowData = Object.values(row);
+      worksheet.addRow(rowData);
+    });
+
+    // Create a buffer with the Excel file
+    const buffer = await workbook.xlsx.writeBuffer();
+
+    return buffer as any;
   }
 }

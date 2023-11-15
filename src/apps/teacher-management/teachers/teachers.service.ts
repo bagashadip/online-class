@@ -6,6 +6,8 @@ import { PrismaService } from '@/utils/prisma/prisma.service';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 import { UpdateStatusTeacherDto } from './dto/update-status-teacher.dto';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
+import { Workbook, Worksheet } from 'exceljs';
+import { ExportDto } from './dto/export.dto';
 
 @Injectable()
 export class TeachersService {
@@ -40,20 +42,14 @@ export class TeachersService {
           'cvDocument',
           'status',
           'registerType',
-          'createdAt'
+          'createdAt',
         ],
-        searchableColumn: [
-          'name',
-          'status',
-          'registerType'
-        ],
-        filterableColumn: [
-          'status'
-        ]
+        searchableColumn: ['name', 'status', 'registerType'],
+        filterableColumn: ['status'],
       },
       {
-        ...params
-      }
+        ...params,
+      },
     );
 
     return this.dataTable.execute();
@@ -66,12 +62,12 @@ export class TeachersService {
         user: {
           select: {
             name: true,
-            email: true
+            email: true,
           },
         },
         teacherOrganization: true,
         teacherCertificate: true,
-        teacherInstitution: true
+        teacherInstitution: true,
       },
     });
 
@@ -84,16 +80,16 @@ export class TeachersService {
 
   async create(createTeacherDto: CreateTeacherDto) {
     const userIsExists = await this.prisma.teacher.findUnique({
-      where: { userId: createTeacherDto.userId }
+      where: { userId: createTeacherDto.userId },
     });
 
     if (userIsExists) {
       throw new BadRequestException('User already exists');
     }
-    
+
     if (createTeacherDto.userId) {
       const user = await this.prisma.user.findFirst({
-        where: { id: createTeacherDto.userId }
+        where: { id: createTeacherDto.userId },
       });
 
       if (!user) {
@@ -103,48 +99,53 @@ export class TeachersService {
 
     const teacher = await this.prisma.teacher.create({
       data: {
-        ...createTeacherDto
-      }
+        ...createTeacherDto,
+      },
     });
 
     return teacher;
   }
 
   async update(id: string, updateTeacherDto: UpdateTeacherDto) {
-    const teacher = await this.prisma.teacher.findUnique({ where: { id }});
+    const teacher = await this.prisma.teacher.findUnique({ where: { id } });
     if (!teacher) {
       throw new BadRequestException('Teacher not found');
     }
-    
+
     return this.prisma.teacher.update({
       where: {
         id,
       },
       data: {
-        ...updateTeacherDto
-      }
-    })
+        ...updateTeacherDto,
+      },
+    });
   }
 
   async remove(id: string) {
-    const teacher = await this.prisma.teacher.findUnique({ where: { id }});
+    const teacher = await this.prisma.teacher.findUnique({ where: { id } });
     if (!teacher) {
       throw new BadRequestException('Teacher not found');
     }
     return this.prisma.teacher.delete({
       where: {
-        id
-      }
+        id,
+      },
     });
   }
 
-  async changeStatus(id: string, updateStatusTeacherDto: UpdateStatusTeacherDto) {
-    const teacher = await this.prisma.teacher.findUnique({ where: { id }});
+  async changeStatus(
+    id: string,
+    updateStatusTeacherDto: UpdateStatusTeacherDto,
+  ) {
+    const teacher = await this.prisma.teacher.findUnique({ where: { id } });
     if (!teacher) {
       throw new BadRequestException('Teacher not found');
     }
 
-    const user = await this.prisma.user.findUnique({ where: { id: teacher.userId }});
+    const user = await this.prisma.user.findUnique({
+      where: { id: teacher.userId },
+    });
     if (!user) {
       throw new BadRequestException('User not found');
     }
@@ -152,11 +153,11 @@ export class TeachersService {
     if (updateStatusTeacherDto.status === 'verified_by_head') {
       await this.prisma.user.update({
         where: {
-          id: teacher.userId
+          id: teacher.userId,
         },
         data: {
-          isActive: true
-        }
+          isActive: true,
+        },
       });
 
       /* Send verification email */
@@ -164,14 +165,14 @@ export class TeachersService {
       const subject = 'Pengajuan Pendaftaran Menjadi Pengajar Disetujui';
       const templateName = 'teacher-register-approved';
       const params = {
-        "teacher_name": user.name,
-        "link_login": `${process.env.PORTAL_URL}/pengajar/login`
+        teacher_name: user.name,
+        link_login: `${process.env.PORTAL_URL}/pengajar/login`,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
     }
@@ -182,14 +183,14 @@ export class TeachersService {
       const subject = 'Pengajuan Pendaftaran Menjadi Pengajar Ditolak';
       const templateName = 'teacher-register-reject';
       const params = {
-        "teacher_name": user.name,
-        "link_pengajar": `${process.env.PORTAL_URL}/pengajar`
+        teacher_name: user.name,
+        link_pengajar: `${process.env.PORTAL_URL}/pengajar`,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
     }
@@ -199,16 +200,74 @@ export class TeachersService {
         id,
       },
       data: {
-        ...updateStatusTeacherDto
-      }
+        ...updateStatusTeacherDto,
+      },
     });
 
     if (teacherUpdate) {
       return {
         status: 1,
-        message: 'Status has been updated to ' + updateStatusTeacherDto.status
-      }
+        message: 'Status has been updated to ' + updateStatusTeacherDto.status,
+      };
     }
-    
+  }
+
+  async export(params?: ExportDto, headers?: string[], sheetName?: string) {
+    const count = await this.prisma.course.count();
+    params['perPage'] = count;
+    this.dataTable.fromQuery(
+      `
+      SELECT t."createdAt", u."name", t."registerType", t."status"
+      FROM teachers t JOIN users u ON t."userId" = u."id"`,
+      {
+        orderableColumn: [
+          'id',
+          'userId',
+          'name',
+          'phone',
+          'birthPlace',
+          'birthDate',
+          'address',
+          'identityNumber',
+          'identityPicture',
+          'selfiePicture',
+          'lastEducation',
+          'university',
+          'faculty',
+          'experienceType',
+          'currentJob',
+          'cvDocument',
+          'status',
+          'registerType',
+          'createdAt',
+        ],
+        searchableColumn: ['name', 'status', 'registerType'],
+        filterableColumn: ['status', 'name', 'registerType'],
+      },
+      {
+        ...params,
+      },
+    );
+
+    const result = await this.dataTable.execute();
+    const data = result.data;
+    const workbook = new Workbook();
+    const worksheet: Worksheet = workbook.addWorksheet(sheetName);
+
+    // Add headers
+    const headerRow = worksheet.addRow(headers);
+    headerRow.font = { bold: true };
+    headerRow.alignment = { horizontal: 'center' };
+
+    // Add data
+    data.forEach((row) => {
+      const rowData = Object.values(row);
+      worksheet.addRow(rowData);
+    });
+
+    // Create a buffer with the Excel file
+    const buffer = await workbook.xlsx.writeBuffer();
+
+    return buffer as any;
   }
 }
