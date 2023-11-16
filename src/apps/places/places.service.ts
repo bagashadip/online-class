@@ -54,22 +54,23 @@ export class PlacesService {
     for (const place of places) {
       // Iterate through courses data for the corresponding placeId
       const matchingCourse = courses.find(course => course.placeId === place.id);
-
-      // Convert schedule dates to Asia/Jakarta time zone
-      const jakartaSchedule = matchingCourse.schedule.map(date =>
-        this.convertToJakartaTimeZone(date)
-      );
-      // Check if there is a matching course
       if (matchingCourse) {
-          // Filter out the matched dates from availableTime
-          place.availableTime = place.availableTime.filter(availableDate =>
-              !jakartaSchedule.some(scheduleDate =>
-                  this.compareDatesWithoutTime(scheduleDate, this.convertToJakartaTimeZone(availableDate))
-              )
-          );
+        // Convert schedule dates to Asia/Jakarta time zone
+        const jakartaSchedule = matchingCourse.schedule.map(date =>
+          this.convertToJakartaTimeZone(date)
+        );
+        // Check if there is a matching course
+        if (matchingCourse) {
+            // Filter out the matched dates from availableTime
+            place.availableTime = place.availableTime.filter(availableDate =>
+                !jakartaSchedule.some(scheduleDate =>
+                    this.compareDatesWithoutTime(scheduleDate, this.convertToJakartaTimeZone(availableDate))
+                )
+            );
+        }
       }
     }
-    
+
     return places;
   }
 
