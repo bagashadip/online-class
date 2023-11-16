@@ -34,7 +34,7 @@ export class PlacesController {
     return this.placesService.findAll(query);
   }
 
-  @Get('list-test')
+  @Get('list')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'places:list'])
   async list() {
