@@ -37,8 +37,8 @@ export class PlacesController {
   @Get('list')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'places:list'])
-  list() {
-    return this.placesService.list()
+  async list() {
+    return await this.placesService.list()
   }
 
   @Get(':id')

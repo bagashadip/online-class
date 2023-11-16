@@ -39,7 +39,34 @@ export class PlacesService {
   }
 
   async list() {
-    return this.prisma.place.findMany();
+    let places = await this.prisma.place.findMany();
+    const courses = await this.prisma.course.findMany({
+      select: {
+        placeId: true,
+        schedule: true
+      },
+      where: {
+        courseStatusId: 'verified_by_head'
+      }
+    });
+
+    // Iterate through places data
+    for (const place of places) {
+      // Iterate through courses data for the corresponding placeId
+      const matchingCourse = courses.find(course => course.placeId === place.id);
+
+      // Check if there is a matching course
+      if (matchingCourse) {
+          // Filter out the matched dates from availableTime
+          place.availableTime = place.availableTime.filter(availableDate =>
+              !matchingCourse.schedule.some(scheduleDate =>
+                  this.compareDatesWithoutTime(scheduleDate, availableDate)
+              )
+          );
+      }
+    }
+
+    return places;
   }
 
   async findOne(id: string) {
@@ -71,6 +98,17 @@ export class PlacesService {
         id,
       },
     });
+  }
+
+  // Function to compare dates without considering time
+  compareDatesWithoutTime(date1, date2) {
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+    return (
+        d1.getFullYear() === d2.getFullYear() &&
+        d1.getMonth() === d2.getMonth() &&
+        d1.getDate() === d2.getDate()
+    );
   }
 
   
