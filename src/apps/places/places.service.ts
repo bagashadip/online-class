@@ -42,31 +42,33 @@ export class PlacesService {
     let places = await this.prisma.place.findMany();
     const courses = await this.prisma.course.findMany({
       select: {
+        id: true,
         placeId: true,
         schedule: true
       },
       where: {
-        courseStatusId: 'verified_by_head'
+        courseStatusId: 'verified_by_head',
+        placeId: '54cd929e-0b33-492d-a155-1f3e27d2b614'
       }
     });
 
     // Iterate through places data
     for (const place of places) {
       // Iterate through courses data for the corresponding placeId
-      const matchingCourse = courses.find(course => course.placeId === place.id);
-      if (matchingCourse) {
-        // Convert schedule dates to Asia/Jakarta time zone
-        const jakartaSchedule = matchingCourse.schedule.map(date =>
-          this.convertToJakartaTimeZone(date)
-        );
-        // Check if there is a matching course
-        if (matchingCourse) {
-            // Filter out the matched dates from availableTime
-            place.availableTime = place.availableTime.filter(availableDate =>
-                !jakartaSchedule.some(scheduleDate =>
-                    this.compareDatesWithoutTime(scheduleDate, this.convertToJakartaTimeZone(availableDate))
-                )
-            );
+      const matchingCourses = courses.filter(course => course.placeId === place.id);
+      for (const matchCourse of matchingCourses) {
+        if (matchCourse) {
+          // Convert schedule dates to Asia/Jakarta time zone
+          const jakartaSchedule = matchCourse.schedule.map(date =>
+            this.convertToJakartaTimeZone(date)
+          );
+
+          // Filter out the matched dates from availableTime
+          place.availableTime = place.availableTime.filter(availableDate =>
+              !jakartaSchedule.some(scheduleDate =>
+                  this.compareDatesWithoutTime(scheduleDate, this.convertToJakartaTimeZone(availableDate))
+              )
+          );
         }
       }
     }
