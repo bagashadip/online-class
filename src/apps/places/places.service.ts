@@ -47,8 +47,7 @@ export class PlacesService {
         schedule: true
       },
       where: {
-        courseStatusId: 'verified_by_head',
-        placeId: '54cd929e-0b33-492d-a155-1f3e27d2b614'
+        courseStatusId: 'verified_by_head'
       }
     });
 
