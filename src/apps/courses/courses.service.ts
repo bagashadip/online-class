@@ -36,9 +36,9 @@ export class CoursesService {
       JOIN users u ON u."id" = t."userId"
       LEFT JOIN documentations d ON d."courseId" = c."id"`,
       {
-        orderableColumn: ['id', 'name', 'address', 'createdAt'],
+        orderableColumn: ['id', 'name', 'address', 'createdAt', 'assignmentLetter'],
         searchableColumn: ['name', 'type', 'status'],
-        filterableColumn: ['id', 'name', 'phone', 'status', 'teacherId', 'courseStatusId', 'courseCategoryId', 'type', 'schedule']
+        filterableColumn: ['id', 'name', 'phone', 'status', 'teacherId', 'courseStatusId', 'courseCategoryId', 'type', 'schedule', 'assignmentLetter']
       },
       {
         ...params,
