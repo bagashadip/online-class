@@ -55,17 +55,21 @@ export class PlacesService {
       // Iterate through courses data for the corresponding placeId
       const matchingCourse = courses.find(course => course.placeId === place.id);
 
+      // Convert schedule dates to Asia/Jakarta time zone
+      const jakartaSchedule = matchingCourse.schedule.map(date =>
+        this.convertToJakartaTimeZone(date)
+      );
       // Check if there is a matching course
       if (matchingCourse) {
           // Filter out the matched dates from availableTime
           place.availableTime = place.availableTime.filter(availableDate =>
-              !matchingCourse.schedule.some(scheduleDate =>
-                  this.compareDatesWithoutTime(scheduleDate, availableDate)
+              !jakartaSchedule.some(scheduleDate =>
+                  this.compareDatesWithoutTime(scheduleDate, this.convertToJakartaTimeZone(availableDate))
               )
           );
       }
     }
-
+    
     return places;
   }
 
@@ -111,5 +115,10 @@ export class PlacesService {
     );
   }
 
+  // Function to convert date to Asia/Jakarta time zone
+  convertToJakartaTimeZone(dateString) {
+    const options = { timeZone: 'Asia/Jakarta' };
+    return new Date(dateString).toLocaleString('en-US', options);
+  }
   
 }
