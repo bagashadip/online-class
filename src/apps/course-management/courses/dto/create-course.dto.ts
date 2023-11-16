@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsBoolean, IsOptional, IsArray } from 'class-validator';
 
 export class CreateCourseDto {
@@ -49,4 +49,7 @@ export class CreateCourseDto {
 
   @ApiProperty()
   rating: number;
+
+  @ApiPropertyOptional()
+  assignmentLetter: string;
 }

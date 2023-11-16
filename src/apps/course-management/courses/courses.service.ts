@@ -138,7 +138,7 @@ export class CoursesService {
       throw new BadRequestException('Course not found');
     }
 
-    return this.prisma.course.update({
+    const courseUpdate =  await this.prisma.course.update({
       where: {
         id,
       },
@@ -146,6 +146,34 @@ export class CoursesService {
         ...updateCourseDto,
       },
     });
+
+    if (courseUpdate) {
+      if (updateCourseDto.assignmentLetter) {
+        const teacher = await this.prisma.teacher.findFirst({
+          where: {
+            id: courseUpdate.teacherId,
+          },
+          include: {
+            user: true,
+          },
+        });
+        
+        const email = teacher.user.email;
+        const subject = 'Pengajuan Sesi Kelas Disetujui';
+        const templateName = 'teacher-class-approved';
+        const params = {
+          teacher_name: teacher.user.name,
+          class_name: courseUpdate.name,
+          link_login: `${process.env.CMS_URL}/pengajar/login`,
+        };
+        const sendActivationEmail = await this.smtpEmailService.sendEmail(
+          email,
+          subject,
+          params,
+          templateName,
+        );
+      }
+    }
   }
 
   async remove(id: string) {
@@ -187,24 +215,24 @@ export class CoursesService {
       },
     });
 
-    if (changeStatusCourseDto.status === 'verified_by_head') {
-      /* Send verification email */
-      const email = teacher.user.email;
-      const subject = 'Pengajuan Sesi Kelas Disetujui';
-      const templateName = 'teacher-class-approved';
-      const params = {
-        teacher_name: teacher.user.name,
-        class_name: courseUpdate.name,
-        link_login: `${process.env.CMS_URL}/pengajar/login`,
-      };
-      const sendActivationEmail = await this.smtpEmailService.sendEmail(
-        email,
-        subject,
-        params,
-        templateName,
-      );
-      /* End Send verification email */
-    }
+    /* Send verification email */
+    // if (changeStatusCourseDto.status === 'verified_by_head') {
+      // const email = teacher.user.email;
+      // const subject = 'Pengajuan Sesi Kelas Disetujui';
+      // const templateName = 'teacher-class-approved';
+      // const params = {
+      //   teacher_name: teacher.user.name,
+      //   class_name: courseUpdate.name,
+      //   link_login: `${process.env.CMS_URL}/pengajar/login`,
+      // };
+      // const sendActivationEmail = await this.smtpEmailService.sendEmail(
+      //   email,
+      //   subject,
+      //   params,
+      //   templateName,
+      // );
+    // }
+    /* End Send verification email */
 
     if (changeStatusCourseDto.status === 'reject') {
       /* Send verification email */
