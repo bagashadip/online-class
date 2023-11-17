@@ -95,6 +95,7 @@ export class AuthService {
     } = authRegisterTeacherDto; 
 
     userData.isActive = false;
+    delete userData['recaptchaToken'];
     let user = null;
     if (emailIsExists && emailIsExists.isActive === false) {
       user = await this.prisma.user.update({
@@ -266,6 +267,7 @@ export class AuthService {
     const { student, ...userData } = authRegisterStudentDto;
 
     userData.isActive = false;
+    delete userData['recaptchaToken'];
     const user = await this.prisma.user.create({
       data: {
         ...userData
