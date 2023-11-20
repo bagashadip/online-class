@@ -33,6 +33,8 @@ const operator = {
   ade: 'BETWEEN',
   ada: '>',
   adb: '<',
+  de: '=',
+  db: 'BETWEEN'
 };
 
 export interface DataTableFilterDateBetween {
@@ -364,6 +366,16 @@ export class DataTableService {
             `(SELECT MAX((TO_TIMESTAMP(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta') FROM unnest(${this.parseColumn(
               column,
             )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
+          );
+          continue;
+        } else if (['de'].includes(op) && typeof value === 'string') {
+          filterArrQuery.push(
+            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' ${operator[op]} '${value}'::DATE`
+          );
+          continue;
+        } else if (['db'].includes(op) && value instanceof Array) {
+          filterArrQuery.push(
+            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' ${operator[op]} '${value[0]}'::DATE AND '${value[1]}'::DATE`
           );
           continue;
         } else if (
