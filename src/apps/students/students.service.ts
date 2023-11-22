@@ -49,7 +49,8 @@ export class StudentsService {
         user: {
           select: {
             name: true,
-            email: true
+            email: true,
+            createdAt: true,
           },
         },
       },
