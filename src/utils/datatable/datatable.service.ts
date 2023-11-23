@@ -33,7 +33,7 @@ const operator = {
   ade: 'BETWEEN',
   ada: '>',
   adb: '<',
-  de: '=',
+  qwe: '=',
   db: 'BETWEEN'
 };
 
@@ -368,7 +368,7 @@ export class DataTableService {
             )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
           );
           continue;
-        } else if (['de'].includes(op) && typeof value === 'string') {
+        } else if (['qwe'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
             `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' ${operator[op]} '${value}'::DATE`
           );
