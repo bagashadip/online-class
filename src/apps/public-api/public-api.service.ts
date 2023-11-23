@@ -94,4 +94,50 @@ export class PublicApiService {
     }
     
   }
+
+  async testQuery() {
+    const course = await this.prisma.$queryRaw`
+    SELECT c."id", c."name", c."courseStatusId", c."courseCategoryId", cc."name" as "courseCategory", c."teacherId", u."name" as "teacherName", c."placeId", p."name" as "placeName", cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile", d."id" as "documentId", d."mediaFile" as "documentMediaFile", d."material" as "documentMaterial", d."status" as "documentStatus", c."isActive", c."rating", c."capacity", c."syllabus_file", c."assignmentLetter", c."createdAt", c."updatedAt" 
+    FROM courses c 
+    JOIN course_categories cc on cc."id" = c."courseCategoryId" 
+    JOIN course_statuses cs on cs."id" = c."courseStatusId" 
+    JOIN places p on p."id" = c."placeId" 
+    JOIN teachers t on t."id" = c."teacherId" 
+    JOIN users u ON u."id" = t."userId" 
+    LEFT JOIN documentations d ON d."courseId" = c."id" 
+    WHERE (TO_TIMESTAMP(schedule[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' = '2023-11-22'::DATE
+    ORDER BY c."createdAt" DESC
+    LIMIT 10 OFFSET 0;
+    `;
+    if (!course) {
+      throw new BadRequestException('Course not found');
+    }
+    return course;
+  }
+
+  testDatatable(params?: DataTableDto) {
+    this.dataTable.fromQuery(
+      `
+      SELECT c."id", c."name", c."courseStatusId", c."courseCategoryId", cc."name" as "courseCategory", c."teacherId", u."name" as "teacherName", c."placeId", p."name" as "placeName", cs."name" as "status", c."description", c."type", c."studentRequirement", c."schedule", c."stateMentLetterFile", d."id" as "documentId", d."mediaFile" as "documentMediaFile", d."material" as "documentMaterial", d."status" as "documentStatus", c."isActive", c."rating", c."capacity", c."syllabus_file", c."assignmentLetter", c."createdAt", c."updatedAt" 
+      FROM courses c 
+      JOIN course_categories cc on cc."id" = c."courseCategoryId" 
+      JOIN course_statuses cs on cs."id" = c."courseStatusId" 
+      JOIN places p on p."id" = c."placeId" 
+      JOIN teachers t on t."id" = c."teacherId" 
+      JOIN users u ON u."id" = t."userId" 
+      LEFT JOIN documentations d ON d."courseId" = c."id" 
+      WHERE (TO_TIMESTAMP(schedule[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' = '2023-11-22'::DATE
+      `,
+      {
+        orderableColumn: ['id', 'name', 'address', 'createdAt'],
+        searchableColumn: ['name', 'phone', 'status', 'courseCategory'],
+        filterableColumn: ['isActive', 'schedule', 'courseStatusId', 'courseCategoryId', 'classType', 'schedule'],
+      },
+      {
+        ...params,
+      },
+    );
+
+    return this.dataTable.execute();
+  }
 }
