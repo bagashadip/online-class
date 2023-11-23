@@ -76,27 +76,4 @@ export class PublicApiController {
   async getFile(@Param('filename') filename: string) {
     return await this.s3Service.downloadFile(filename, 'public');
   }
-
-  @Get('test-datatable')
-  @ApiOkResponse({
-    schema: {
-      type: 'object',
-      properties: {
-        data: {
-          $ref: getSchemaPath(CourseEntity),
-        },
-        total: {
-          type: 'number',
-        },
-      },
-    },
-  })
-  testDatatable(@Query() query: DataTableDto) {
-    return this.publicApiService.testDatatable(query);
-  }
-
-  @Get('test-query')
-  testQuery() {
-    return this.publicApiService.testQuery();
-  }
 }
