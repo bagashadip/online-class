@@ -370,7 +370,7 @@ export class DataTableService {
           continue;
         } else if (['de'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' BETWEEN '${value}'::DATE AND '${value}'::DATE`
+            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' BETWEEN '${value}'::DATE AND '${value}'::DATE + interval '1 day'`
           );
           continue;
         } else if (['db'].includes(op) && value instanceof Array) {
