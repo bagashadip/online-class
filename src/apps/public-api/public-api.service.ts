@@ -105,7 +105,6 @@ export class PublicApiService {
     JOIN teachers t on t."id" = c."teacherId" 
     JOIN users u ON u."id" = t."userId" 
     LEFT JOIN documentations d ON d."courseId" = c."id" 
-    WHERE (TO_TIMESTAMP(schedule[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' = '2023-11-22'::DATE
     ORDER BY c."createdAt" DESC
     LIMIT 10 OFFSET 0;
     `;
@@ -126,7 +125,6 @@ export class PublicApiService {
       JOIN teachers t on t."id" = c."teacherId" 
       JOIN users u ON u."id" = t."userId" 
       LEFT JOIN documentations d ON d."courseId" = c."id" 
-      WHERE (TO_TIMESTAMP(schedule[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' = '2023-11-22'::DATE
       `,
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
