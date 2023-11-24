@@ -20,8 +20,8 @@ export class S3Controller {
   async upload(@UploadedFile(
     new ParseFilePipe({
       validators: [
-          new FileTypeValidator({fileType: 'pdf|png|jpeg'}),
-          new MaxFileSizeValidator({ maxSize: 5242880 }),
+          new FileTypeValidator({fileType: 'pdf|png|jpeg|mp4'}),
+          new MaxFileSizeValidator({ maxSize: 10485760 }),
       ],
   })
   ) file, @Body() fileUploadDto: FileUploadDto) {
