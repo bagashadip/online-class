@@ -443,7 +443,7 @@ export class CoursesService {
       x:
         (width -
           circularStdBookFont.widthOfTextAtSize(
-            'untuk program Kelas Bersama Jakarta Smart City',
+            'untuk program Kelas Warga Jakarta Smart City',
             14,
           )) /
         2,
@@ -454,15 +454,15 @@ export class CoursesService {
       rotate: degrees(0),
     });
 
-    // custom font for Kelas Bersama Jakarta Smart City
+    // custom font for Kelas Warga Jakarta Smart City
     const textXkBJsc =
       (width -
         circularStdBookFont.widthOfTextAtSize(
-          'untuk program Kelas Bersama Jakarta Smart City',
+          'untuk program Kelas Warga Jakarta Smart City',
           14,
         )) /
       2;
-    page.drawText('Kelas Bersama Jakarta Smart City', {
+    page.drawText('Kelas Warga Jakarta Smart City', {
       x:
         textXkBJsc +
         circularStdBookFont.widthOfTextAtSize('untuk program ', 14),
