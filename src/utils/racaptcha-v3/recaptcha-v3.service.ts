@@ -16,7 +16,7 @@ export class RecaptchaV3Service {
           },
         },
       );
-      
+
       if (response.data.success) {
         return true;
       } else {

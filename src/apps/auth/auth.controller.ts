@@ -22,7 +22,11 @@ import { AuthLoginDto } from './dto/auth-login.dto';
 import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
-import { ApiCreatedResponse, ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCreatedResponse,
+  ApiExcludeEndpoint,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthRefreshDto } from './dto/auth-refresh.dto';
 import { UsersService } from '../user-management/users/users.service';
 import { AuthRegisterTeacherDto } from './dto/auth-register-teacher.dto';
@@ -61,7 +65,10 @@ export class AuthController {
 
   @Post('register-student')
   @ApiCreatedResponse({ type: UserEntity })
-  createStudent(@Body() registerStudentDto: AuthRegisterStudentDto, @Request() req) {
+  createStudent(
+    @Body() registerStudentDto: AuthRegisterStudentDto,
+    @Request() req,
+  ) {
     const host = req.get('host');
     const protocol = req.protocol;
     const urlHost = `${protocol}://${host}`;
@@ -81,17 +88,24 @@ export class AuthController {
   }
 
   @Post('request-reset-password')
-  requestResetPassword(@Body() authRequestResetPassword: AuthRequestResetPasswordDto, @Request() req) {
+  requestResetPassword(
+    @Body() authRequestResetPassword: AuthRequestResetPasswordDto,
+    @Request() req,
+  ) {
     const host = req.get('host');
     const protocol = req.protocol;
     const urlHost = `${protocol}://${host}`;
-    return this.authService.requestResetPassword(authRequestResetPassword, urlHost);
+    return this.authService.requestResetPassword(
+      authRequestResetPassword,
+      urlHost,
+    );
   }
 
   @Post('reset-password')
   async resetPassword(@Body() authResetPasswordDto: AuthResetPasswordDto) {
-    const resetPassword = await this.authService.resetPassword(authResetPasswordDto);
+    const resetPassword = await this.authService.resetPassword(
+      authResetPasswordDto,
+    );
     return resetPassword;
   }
-
 }

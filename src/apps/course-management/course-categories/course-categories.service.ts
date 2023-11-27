@@ -34,16 +34,18 @@ export class CourseCategoriesService {
         id: true,
         name: true,
         image: true,
-        createdAt: true
+        createdAt: true,
       },
       where: {
-        isActive: true
-      }
+        isActive: true,
+      },
     });
   }
 
   async findOne(id: string) {
-    const category = await this.prisma.courseCategory.findUnique({ where: { id } });
+    const category = await this.prisma.courseCategory.findUnique({
+      where: { id },
+    });
     if (!category) {
       throw new BadRequestException('Category not found');
     }
@@ -64,9 +66,7 @@ export class CourseCategoriesService {
     });
 
     if (!categoryIsExists) {
-      throw new BadRequestException(
-        'Category does not exists',
-      );
+      throw new BadRequestException('Category does not exists');
     }
 
     return this.prisma.courseCategory.update({
@@ -80,7 +80,9 @@ export class CourseCategoriesService {
   }
 
   async remove(id: string) {
-    const category = await this.prisma.courseCategory.findUnique({ where: { id } });
+    const category = await this.prisma.courseCategory.findUnique({
+      where: { id },
+    });
     if (!category) {
       throw new BadRequestException('Category not found');
     }

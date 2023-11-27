@@ -1,42 +1,41 @@
-import { ApiProperty } from '@nestjs/swagger'
-import { Place, Prisma } from '@prisma/client'
+import { ApiProperty } from '@nestjs/swagger';
+import { Place, Prisma } from '@prisma/client';
 import { IsArray, IsISO8601, IsString } from 'class-validator';
 
-
 export class PlaceEntity implements Place {
-    @ApiProperty()
-    id: string;
+  @ApiProperty()
+  id: string;
 
-    @ApiProperty()
-    name: string;
+  @ApiProperty()
+  name: string;
 
-    @ApiProperty()
-    capacity: number;
+  @ApiProperty()
+  capacity: number;
 
-    @ApiProperty()
-    address: string | null;
+  @ApiProperty()
+  address: string | null;
 
-    @ApiProperty()
-    type: string;
+  @ApiProperty()
+  type: string;
 
-    @ApiProperty()
-    facility: Prisma.JsonValue | null;
+  @ApiProperty()
+  facility: Prisma.JsonValue | null;
 
-    @ApiProperty()
-    otherFacility: string | null;
+  @ApiProperty()
+  otherFacility: string | null;
 
-    @ApiProperty()
-    isActive: boolean;
+  @ApiProperty()
+  isActive: boolean;
 
-    @ApiProperty()
-    picture: string[];
+  @ApiProperty()
+  picture: string[];
 
-    @ApiProperty()
-    availableTime: Date[];
+  @ApiProperty()
+  availableTime: Date[];
 
-    @ApiProperty()
-    createdAt: Date;
+  @ApiProperty()
+  createdAt: Date;
 
-    @ApiProperty()
-    updatedAt: Date;
+  @ApiProperty()
+  updatedAt: Date;
 }

@@ -9,15 +9,15 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 export class PlacesService {
   constructor(
     private prisma: PrismaService,
-    private dataTable: DataTableService
+    private dataTable: DataTableService,
   ) {}
 
   async create(createPlaceDto: CreatePlaceDto) {
     createPlaceDto.isActive = true;
     return this.prisma.place.create({
       data: {
-        ...createPlaceDto
-      }
+        ...createPlaceDto,
+      },
     });
   }
 
@@ -26,13 +26,24 @@ export class PlacesService {
       `
       SELECT p."id", p."name", p."capacity", p."address", p."type", p."facility", p."otherFacility", p."isActive", p."picture", p."availableTime", p."createdAt" FROM places p`,
       {
-        orderableColumn: ['id', 'name', 'capacity', 'address', 'type', 'facility', 'otherFacility', 'isActive', 'picture', 'createdAt'],
+        orderableColumn: [
+          'id',
+          'name',
+          'capacity',
+          'address',
+          'type',
+          'facility',
+          'otherFacility',
+          'isActive',
+          'picture',
+          'createdAt',
+        ],
         searchableColumn: ['name'],
-        filterableColumn: ['isActive']
+        filterableColumn: ['isActive'],
       },
       {
-        ...params
-      }
+        ...params,
+      },
     );
 
     return this.dataTable.execute();
@@ -44,29 +55,35 @@ export class PlacesService {
       select: {
         id: true,
         placeId: true,
-        schedule: true
+        schedule: true,
       },
       where: {
-        courseStatusId: 'verified_by_head'
-      }
+        courseStatusId: 'verified_by_head',
+      },
     });
 
     // Iterate through places data
     for (const place of places) {
       // Iterate through courses data for the corresponding placeId
-      const matchingCourses = courses.filter(course => course.placeId === place.id);
+      const matchingCourses = courses.filter(
+        (course) => course.placeId === place.id,
+      );
       for (const matchCourse of matchingCourses) {
         if (matchCourse) {
           // Convert schedule dates to Asia/Jakarta time zone
-          const jakartaSchedule = matchCourse.schedule.map(date =>
-            this.convertToJakartaTimeZone(date)
+          const jakartaSchedule = matchCourse.schedule.map((date) =>
+            this.convertToJakartaTimeZone(date),
           );
 
           // Filter out the matched dates from availableTime
-          place.availableTime = place.availableTime.filter(availableDate =>
-              !jakartaSchedule.some(scheduleDate =>
-                  this.compareDatesWithoutTime(scheduleDate, this.convertToJakartaTimeZone(availableDate))
-              )
+          place.availableTime = place.availableTime.filter(
+            (availableDate) =>
+              !jakartaSchedule.some((scheduleDate) =>
+                this.compareDatesWithoutTime(
+                  scheduleDate,
+                  this.convertToJakartaTimeZone(availableDate),
+                ),
+              ),
           );
         }
       }
@@ -76,7 +93,7 @@ export class PlacesService {
   }
 
   async findOne(id: string) {
-    const place = await this.prisma.place.findUnique({ where: { id }});
+    const place = await this.prisma.place.findUnique({ where: { id } });
     if (!place) {
       throw new BadRequestException('Place not found');
     }
@@ -89,8 +106,8 @@ export class PlacesService {
         id,
       },
       data: {
-        ...updatePlaceDto
-      }
+        ...updatePlaceDto,
+      },
     });
   }
 
@@ -111,9 +128,9 @@ export class PlacesService {
     const d1 = new Date(date1);
     const d2 = new Date(date2);
     return (
-        d1.getFullYear() === d2.getFullYear() &&
-        d1.getMonth() === d2.getMonth() &&
-        d1.getDate() === d2.getDate()
+      d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate()
     );
   }
 
@@ -122,5 +139,4 @@ export class PlacesService {
     const options = { timeZone: 'Asia/Jakarta' };
     return new Date(dateString).toLocaleString('en-US', options);
   }
-  
 }

@@ -1,20 +1,20 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty, IsOptional } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreateCourseStudentDto {
-    @ApiProperty()
-    @IsNotEmpty()
-    courseId: string;
+  @ApiProperty()
+  @IsNotEmpty()
+  courseId: string;
 
-    @ApiProperty()
-    @IsNotEmpty()
-    studentId: string;
+  @ApiProperty()
+  @IsNotEmpty()
+  studentId: string;
 
-    @ApiProperty()
-    @IsNotEmpty()
-    status: string;
+  @ApiProperty()
+  @IsNotEmpty()
+  status: string;
 
-    @ApiProperty()
-    @IsOptional()
-    additionalDocument: string | null;
+  @ApiProperty()
+  @IsOptional()
+  additionalDocument: string | null;
 }

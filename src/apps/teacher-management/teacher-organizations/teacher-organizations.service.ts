@@ -9,7 +9,7 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 export class TeacherOrganizationsService {
   constructor(
     private prisma: PrismaService,
-    private dataTable: DataTableService
+    private dataTable: DataTableService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -31,7 +31,7 @@ export class TeacherOrganizationsService {
           'taxNumber',
           'proofOfTaxPaymentFile',
           'companyDeed',
-          'trainingField'
+          'trainingField',
         ],
         searchableColumn: [
           'id',
@@ -39,12 +39,12 @@ export class TeacherOrganizationsService {
           'nib',
           'directorName',
           'companyName',
-          'companyPhone'
+          'companyPhone',
         ],
       },
       {
-        ...params
-      }
+        ...params,
+      },
     );
 
     return this.dataTable.execute();
@@ -52,7 +52,7 @@ export class TeacherOrganizationsService {
 
   async findOne(id: string) {
     const organization = await this.prisma.teacherOrganization.findUnique({
-      where: { id }
+      where: { id },
     });
 
     if (!organization) {
@@ -63,9 +63,10 @@ export class TeacherOrganizationsService {
   }
 
   async create(createTeacherOrganizationDto: CreateTeacherOrganizationDto) {
-    const organizationIsExists = await this.prisma.teacherOrganization.findFirst({
-      where: { teacherId: createTeacherOrganizationDto.teacherId }
-    });
+    const organizationIsExists =
+      await this.prisma.teacherOrganization.findFirst({
+        where: { teacherId: createTeacherOrganizationDto.teacherId },
+      });
 
     if (organizationIsExists) {
       throw new BadRequestException('Teachers may only have one organization');
@@ -73,39 +74,46 @@ export class TeacherOrganizationsService {
 
     const organization = await this.prisma.teacherOrganization.create({
       data: {
-        ...createTeacherOrganizationDto
-      }
+        ...createTeacherOrganizationDto,
+      },
     });
 
     return organization;
   }
 
-  async update(id: string, updateTeacherOrganizationDto: UpdateTeacherOrganizationDto) {
-    const organization = await this.prisma.teacherOrganization.findUnique({ where: { id } });
+  async update(
+    id: string,
+    updateTeacherOrganizationDto: UpdateTeacherOrganizationDto,
+  ) {
+    const organization = await this.prisma.teacherOrganization.findUnique({
+      where: { id },
+    });
     if (!organization) {
       throw new BadRequestException('Organization not found');
     }
 
     return this.prisma.teacherOrganization.update({
       where: {
-        id
+        id,
       },
       data: {
-        ...updateTeacherOrganizationDto
-      }
+        ...updateTeacherOrganizationDto,
+      },
     });
   }
 
   async remove(id: string) {
-    const organization = await this.prisma.teacherOrganization.findUnique({ where: { id }});
+    const organization = await this.prisma.teacherOrganization.findUnique({
+      where: { id },
+    });
     if (!organization) {
       throw new BadRequestException('Organization not found');
     }
 
     return this.prisma.teacherOrganization.delete({
       where: {
-        id
-      }
+        id,
+      },
     });
   }
 }

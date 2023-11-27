@@ -1,4 +1,9 @@
-import { BadRequestException, HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import { PrismaService } from '@/utils/prisma/prisma.service';
 import { DataTableService } from '@/utils/datatable/datatable.service';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
@@ -23,7 +28,14 @@ export class PublicApiService {
       {
         orderableColumn: ['id', 'name', 'address', 'createdAt'],
         searchableColumn: ['name', 'phone', 'status', 'courseCategory'],
-        filterableColumn: ['isActive', 'schedule', 'courseStatusId', 'courseCategoryId', 'classType', 'schedule'],
+        filterableColumn: [
+          'isActive',
+          'schedule',
+          'courseStatusId',
+          'courseCategoryId',
+          'classType',
+          'schedule',
+        ],
       },
       {
         ...params,
@@ -59,31 +71,31 @@ export class PublicApiService {
       const userId = decodedToken['userId'];
       const user = await this.prisma.user.findFirst({
         where: {
-          id: userId
-        }
+          id: userId,
+        },
       });
 
       if (user.isActive) {
         return {
           status: 1,
-          message: 'Your account has been activated.'
-        }
+          message: 'Your account has been activated.',
+        };
       }
 
       const updateUser = await this.prisma.user.update({
         where: {
-          id: userId
+          id: userId,
         },
         data: {
-          isActive: true
-        }
+          isActive: true,
+        },
       });
 
       if (updateUser) {
         return {
           status: 1,
-          message: 'Your account has been activated.'
-        }
+          message: 'Your account has been activated.',
+        };
       }
     } catch (error) {
       if (error.name === 'TokenExpiredError') {
@@ -92,6 +104,5 @@ export class PublicApiService {
         throw new BadRequestException('Token is invalid.');
       }
     }
-    
   }
 }

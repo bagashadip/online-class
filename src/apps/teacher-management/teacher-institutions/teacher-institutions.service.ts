@@ -9,7 +9,7 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 export class TeacherInstitutionsService {
   constructor(
     private prisma: PrismaService,
-    private dataTable: DataTableService
+    private dataTable: DataTableService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -26,7 +26,7 @@ export class TeacherInstitutionsService {
           'companyName',
           'companyAddress',
           'companyPhone',
-          'companyEmail'
+          'companyEmail',
         ],
         searchableColumn: [
           'id',
@@ -39,7 +39,7 @@ export class TeacherInstitutionsService {
       },
       {
         ...params,
-      }
+      },
     );
 
     return this.dataTable.execute();
@@ -59,7 +59,7 @@ export class TeacherInstitutionsService {
 
   async create(createTeacherInstitutionDto: CreateTeacherInstitutionDto) {
     const teacherIsExists = await this.prisma.teacherInstitution.findFirst({
-      where: { teacherId: createTeacherInstitutionDto.teacherId }
+      where: { teacherId: createTeacherInstitutionDto.teacherId },
     });
 
     if (teacherIsExists) {
@@ -68,15 +68,20 @@ export class TeacherInstitutionsService {
 
     const institution = await this.prisma.teacherInstitution.create({
       data: {
-        ...createTeacherInstitutionDto
-      }
+        ...createTeacherInstitutionDto,
+      },
     });
 
     return institution;
   }
 
-  async update(id: string, updateTeacherInstitutionDto: UpdateTeacherInstitutionDto) {
-    const institution = await this.prisma.teacherInstitution.findUnique({ where: { id } });
+  async update(
+    id: string,
+    updateTeacherInstitutionDto: UpdateTeacherInstitutionDto,
+  ) {
+    const institution = await this.prisma.teacherInstitution.findUnique({
+      where: { id },
+    });
     if (!institution) {
       throw new BadRequestException('Institution not found');
     }
@@ -86,21 +91,23 @@ export class TeacherInstitutionsService {
         id,
       },
       data: {
-        ...updateTeacherInstitutionDto
-      }
-    })
+        ...updateTeacherInstitutionDto,
+      },
+    });
   }
 
   async remove(id: string) {
-    const institution = await this.prisma.teacherInstitution.findUnique({ where: { id } });
+    const institution = await this.prisma.teacherInstitution.findUnique({
+      where: { id },
+    });
     if (!institution) {
       throw new BadRequestException('Institution not found');
     }
 
     return this.prisma.teacherInstitution.delete({
       where: {
-        id
-      }
+        id,
+      },
     });
   }
 }

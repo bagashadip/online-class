@@ -9,7 +9,7 @@ import { DataTableService } from '@/utils/datatable/datatable.service';
 export class TeacherCertificatesService {
   constructor(
     private prisma: PrismaService,
-    private dataTable: DataTableService
+    private dataTable: DataTableService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -39,8 +39,8 @@ export class TeacherCertificatesService {
         ],
       },
       {
-        ...params
-      }
+        ...params,
+      },
     );
 
     return this.dataTable.execute();
@@ -61,15 +61,20 @@ export class TeacherCertificatesService {
   async create(createTeacherCertificateDto: CreateTeacherCertificateDto) {
     const certificate = await this.prisma.teacherCertificate.create({
       data: {
-        ...createTeacherCertificateDto
-      }
+        ...createTeacherCertificateDto,
+      },
     });
 
     return certificate;
   }
 
-  async update(id: string, updateTeacherCertificateDto: UpdateTeacherCertificateDto) {
-    const certificate = await this.prisma.teacherCertificate.findUnique({ where: { id } });
+  async update(
+    id: string,
+    updateTeacherCertificateDto: UpdateTeacherCertificateDto,
+  ) {
+    const certificate = await this.prisma.teacherCertificate.findUnique({
+      where: { id },
+    });
     if (!certificate) {
       throw new BadRequestException('Certificate not found');
     }
@@ -79,21 +84,23 @@ export class TeacherCertificatesService {
         id,
       },
       data: {
-        ...updateTeacherCertificateDto
-      }
+        ...updateTeacherCertificateDto,
+      },
     });
   }
 
   async remove(id: string) {
-    const certificate = await this.prisma.teacherCertificate.findUnique({ where: { id } });
-    if (!certificate) { 
+    const certificate = await this.prisma.teacherCertificate.findUnique({
+      where: { id },
+    });
+    if (!certificate) {
       throw new BadRequestException('Certificate not found');
     }
 
     return this.prisma.teacherCertificate.delete({
       where: {
-        id
-      }
+        id,
+      },
     });
   }
 }

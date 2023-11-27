@@ -1,10 +1,30 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { PlacesService } from './places.service';
 import { CreatePlaceDto } from './dto/create-place.dto';
 import { UpdatePlaceDto } from './dto/update-place.dto';
-import { ApiBearerAuth, ApiCreatedResponse, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
+import {
+  CheckPermissions,
+  Permissions,
+  PermissionsGuard,
+} from '@/utils/casl/permissions.guard';
 import { PlaceEntity } from './entities/place.entity';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
@@ -22,13 +42,13 @@ export class PlacesController {
       type: 'object',
       properties: {
         data: {
-          $ref: getSchemaPath(PlaceEntity)
+          $ref: getSchemaPath(PlaceEntity),
         },
         total: {
-          type: 'number'
-        }
-      }
-    }
+          type: 'number',
+        },
+      },
+    },
   })
   findAll(@Query() query: DataTableDto) {
     return this.placesService.findAll(query);
@@ -38,7 +58,7 @@ export class PlacesController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'places:list'])
   async list() {
-    return await this.placesService.list() 
+    return await this.placesService.list();
   }
 
   @Get(':id')
@@ -47,7 +67,7 @@ export class PlacesController {
   @ApiOkResponse({ type: PlaceEntity })
   findOne(@Param('id') id: string) {
     return this.placesService.findOne(id);
-  } 
+  }
 
   @Post()
   @UseGuards(JwtAuthGuard, PermissionsGuard)

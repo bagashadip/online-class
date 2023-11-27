@@ -34,7 +34,7 @@ const operator = {
   ada: '>',
   adb: '<',
   de: '=',
-  db: 'BETWEEN'
+  db: 'BETWEEN',
 };
 
 export interface DataTableFilterDateBetween {
@@ -370,12 +370,12 @@ export class DataTableService {
           continue;
         } else if (['de'].includes(op) && typeof value === 'string') {
           filterArrQuery.push(
-            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' BETWEEN '${value}'::DATE AND '${value}'::DATE + interval '1 day'`
+            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' BETWEEN '${value}'::DATE AND '${value}'::DATE + interval '1 day'`,
           );
           continue;
         } else if (['db'].includes(op) && value instanceof Array) {
           filterArrQuery.push(
-            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' ${operator[op]} '${value[0]}'::DATE AND '${value[1]}'::DATE`
+            `(TO_TIMESTAMP(${column}[1], 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta' ${operator[op]} '${value[0]}'::DATE AND '${value[1]}'::DATE`,
           );
           continue;
         } else if (

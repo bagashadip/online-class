@@ -11,7 +11,7 @@ import {
   Res,
   UseInterceptors,
   UploadedFile,
-  Request
+  Request,
 } from '@nestjs/common';
 import { TeachersService } from './teachers.service';
 import { CreateTeacherDto } from './dto/create-teacher.dto';
@@ -44,9 +44,7 @@ import { Response } from 'express';
 // @ApiExcludeController()
 @ApiBearerAuth('JWT')
 export class TeachersController {
-  constructor(
-    private readonly teachersService: TeachersService,
-  ) {}
+  constructor(private readonly teachersService: TeachersService) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -131,7 +129,7 @@ export class TeachersController {
   @ApiCreatedResponse({ type: TeacherEntity })
   changeStatus(
     @Param('id') id: string,
-    @Body() updateStatusTeacherDto: UpdateStatusTeacherDto
+    @Body() updateStatusTeacherDto: UpdateStatusTeacherDto,
   ) {
     return this.teachersService.changeStatus(id, updateStatusTeacherDto);
   }

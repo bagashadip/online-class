@@ -1,10 +1,31 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { StudentsService } from './students.service';
 import { CreateStudentDto } from './dto/create-student.dto';
 import { UpdateStudentDto } from './dto/update-student.dto';
-import { ApiBearerAuth, ApiCreatedResponse, ApiExcludeController, ApiExcludeEndpoint, ApiOkResponse, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiExcludeController,
+  ApiExcludeEndpoint,
+  ApiOkResponse,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
+import {
+  CheckPermissions,
+  Permissions,
+  PermissionsGuard,
+} from '@/utils/casl/permissions.guard';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { StudentEntity } from './entities/student.entity';
 
@@ -22,13 +43,13 @@ export class StudentsController {
       type: 'object',
       properties: {
         data: {
-          $ref: getSchemaPath(StudentEntity)
+          $ref: getSchemaPath(StudentEntity),
         },
         total: {
-          type: 'number'
-        }
-      }
-    }
+          type: 'number',
+        },
+      },
+    },
   })
   findAll(@Query() query: DataTableDto) {
     return this.studentsService.findAll(query);
@@ -51,5 +72,4 @@ export class StudentsController {
   create(@Body() createStudentDto: CreateStudentDto) {
     return this.studentsService.create(createStudentDto);
   }
-
 }

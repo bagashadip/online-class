@@ -14,7 +14,13 @@ import {
   Body,
 } from '@nestjs/common';
 import { PublicApiService } from './public-api.service';
-import { ApiConsumes, ApiExcludeEndpoint, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiConsumes,
+  ApiExcludeEndpoint,
+  ApiOkResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 import { CourseEntity } from '../courses/entities/course.entity';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -61,14 +67,18 @@ export class PublicApiController {
   @Post('s3/file-upload')
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
-  async upload(@UploadedFile(
-    new ParseFilePipe({
-      validators: [
-          new FileTypeValidator({fileType: 'pdf|png|jpeg|mp4'}),
+  async upload(
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new FileTypeValidator({ fileType: 'pdf|png|jpeg|mp4' }),
           new MaxFileSizeValidator({ maxSize: 10485760 }),
-      ],
-  })
-  ) file, @Body() fileUploadDto: FileUploadDto) {
+        ],
+      }),
+    )
+    file,
+    @Body() fileUploadDto: FileUploadDto,
+  ) {
     return await this.s3Service.upload(file, 'public');
   }
 

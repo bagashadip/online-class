@@ -1,46 +1,46 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { TeacherOrganization } from "@prisma/client";
+import { ApiProperty } from '@nestjs/swagger';
+import { TeacherOrganization } from '@prisma/client';
 
 export class TeacherOrganizationEntity implements TeacherOrganization {
-    @ApiProperty()
-    id: string;
+  @ApiProperty()
+  id: string;
 
-    @ApiProperty()
-    teacherId: string;
+  @ApiProperty()
+  teacherId: string;
 
-    @ApiProperty()
-    nib: string;
+  @ApiProperty()
+  nib: string;
 
-    @ApiProperty()
-    directorName: string;
+  @ApiProperty()
+  directorName: string;
 
-    @ApiProperty()
-    companyName: string;
+  @ApiProperty()
+  companyName: string;
 
-    @ApiProperty()
-    companyAddress: string | null;
+  @ApiProperty()
+  companyAddress: string | null;
 
-    @ApiProperty()
-    companyPhone: string | null;
+  @ApiProperty()
+  companyPhone: string | null;
 
-    @ApiProperty()
-    certificateFile: string | null;
+  @ApiProperty()
+  certificateFile: string | null;
 
-    @ApiProperty()
-    taxNumber: string | null;
+  @ApiProperty()
+  taxNumber: string | null;
 
-    @ApiProperty()
-    proofOfTaxPaymentFile: string | null;
-    
-    @ApiProperty()
-    companyDeed: string | null;
+  @ApiProperty()
+  proofOfTaxPaymentFile: string | null;
 
-    @ApiProperty()
-    trainingField: string | null;
+  @ApiProperty()
+  companyDeed: string | null;
 
-    @ApiProperty()
-    createdAt: Date;
+  @ApiProperty()
+  trainingField: string | null;
 
-    @ApiProperty()
-    updatedAt: Date;
+  @ApiProperty()
+  createdAt: Date;
+
+  @ApiProperty()
+  updatedAt: Date;
 }

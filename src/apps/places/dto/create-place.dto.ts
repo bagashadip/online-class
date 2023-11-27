@@ -1,36 +1,36 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { Prisma } from "@prisma/client";
-import { IsArray, IsBoolean, IsNotEmpty, IsOptional } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
+import { Prisma } from '@prisma/client';
+import { IsArray, IsBoolean, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class CreatePlaceDto {
-    @ApiProperty()
-    @IsNotEmpty({ message: 'Place name is required' })
-    name: string;
+  @ApiProperty()
+  @IsNotEmpty({ message: 'Place name is required' })
+  name: string;
 
-    @ApiProperty()
-    capacity: number;
+  @ApiProperty()
+  capacity: number;
 
-    @ApiProperty()
-    address: string | null;
+  @ApiProperty()
+  address: string | null;
 
-    @ApiProperty()
-    type: string;
+  @ApiProperty()
+  type: string;
 
-    @ApiProperty()
-    facility: Prisma.JsonValue | null;
+  @ApiProperty()
+  facility: Prisma.JsonValue | null;
 
-    @ApiProperty()
-    otherFacility: string | null;
+  @ApiProperty()
+  otherFacility: string | null;
 
-    @ApiProperty()
-    @IsBoolean()
-    @IsOptional()
-    isActive: boolean;
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+  isActive: boolean;
 
-    @ApiProperty()
-    picture: string | null;
+  @ApiProperty()
+  picture: string | null;
 
-    @ApiProperty()
-    @IsArray()
-    availableTime: Date[];
+  @ApiProperty()
+  @IsArray()
+  availableTime: Date[];
 }

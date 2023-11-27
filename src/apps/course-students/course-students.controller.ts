@@ -87,7 +87,7 @@ export class CourseStudentsController {
       query,
       headers,
       sheetName,
-      req.user.id
+      req.user.id,
     );
 
     res.set({

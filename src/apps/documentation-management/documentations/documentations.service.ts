@@ -25,7 +25,14 @@ export class DocumentationsService {
       JOIN users u ON u."id" = t."userId"
       `,
       {
-        orderableColumn: ['id', 'courseId', 'courseName', 'teacherName', 'status', 'createdAt'],
+        orderableColumn: [
+          'id',
+          'courseId',
+          'courseName',
+          'teacherName',
+          'status',
+          'createdAt',
+        ],
         searchableColumn: ['courseName', 'teacherName', 'status'],
       },
       {
@@ -47,16 +54,16 @@ export class DocumentationsService {
       JOIN users u ON u."id" = t."userId"
       WHERE d."id" = CAST(${id} AS UUID)
     `;
-    
+
     if (!documentation) {
       throw new BadRequestException('Documentation not found');
     }
     return documentation[0];
   }
-  
+
   async create(createDocumentationDto: CreateDocumentationDto) {
     const course = await this.prisma.course.findUnique({
-      where: { id: createDocumentationDto.courseId }
+      where: { id: createDocumentationDto.courseId },
     });
 
     if (!course) {
@@ -72,7 +79,7 @@ export class DocumentationsService {
 
   async update(id: string, updateDocumentationDto: UpdateDocumentationDto) {
     const course = await this.prisma.course.findUnique({
-      where: { id: updateDocumentationDto.courseId }
+      where: { id: updateDocumentationDto.courseId },
     });
 
     if (!course) {
@@ -84,13 +91,15 @@ export class DocumentationsService {
         id,
       },
       data: {
-        ...updateDocumentationDto
-      }
+        ...updateDocumentationDto,
+      },
     });
   }
 
   async remove(id: string) {
-    const documentation = await this.prisma.documentation.findUnique({ where: { id } });
+    const documentation = await this.prisma.documentation.findUnique({
+      where: { id },
+    });
     if (!documentation) {
       throw new BadRequestException('Documentation not found');
     }
@@ -101,7 +110,10 @@ export class DocumentationsService {
     });
   }
 
-  async changeStatus(id: string, changeStatusDocumentationDto: ChangeStatusDocumentationDto) {
+  async changeStatus(
+    id: string,
+    changeStatusDocumentationDto: ChangeStatusDocumentationDto,
+  ) {
     const documentation = await this.prisma.documentation.update({
       where: {
         id,

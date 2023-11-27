@@ -4,6 +4,6 @@ import { PlacesController } from './places.controller';
 
 @Module({
   controllers: [PlacesController],
-  providers: [PlacesService]
+  providers: [PlacesService],
 })
 export class PlacesModule {}

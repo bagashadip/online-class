@@ -34,12 +34,7 @@ export class UsersService {
           'roleName',
           'officeName',
         ],
-        searchableColumn: [
-          'username',
-          'email',
-          'name',
-          'roleName',
-        ],
+        searchableColumn: ['username', 'email', 'name', 'roleName'],
         filterableColumn: ['isActive', 'roleId', 'officeId'],
       },
       {
@@ -77,14 +72,14 @@ export class UsersService {
             id: true,
             identityNumber: true,
             birthDate: true,
-            gender: true
-          }
+            gender: true,
+          },
         },
         teacher: {
           select: {
-            id: true
-          }
-        }
+            id: true,
+          },
+        },
       },
       where: { id, isActive: true },
     });
@@ -131,13 +126,13 @@ export class UsersService {
         teacher: {
           select: {
             id: true,
-          }
+          },
         },
         student: {
           select: {
-            id: true
-          }
-        }
+            id: true,
+          },
+        },
       },
       where: { OR: [{ username: email }, { email }] },
     });
@@ -240,12 +235,12 @@ export class UsersService {
     }
 
     const studentIsExist = await this.prisma.student.findFirst({
-      where: { userId: id }
+      where: { userId: id },
     });
 
     if (!studentIsExist) {
       const teacherIsExist = await this.prisma.teacher.findFirst({
-        where: { userId: id }
+        where: { userId: id },
       });
 
       if (!teacherIsExist) {
@@ -254,12 +249,12 @@ export class UsersService {
 
       await this.prisma.teacher.update({
         where: {
-          id: teacherIsExist.id
+          id: teacherIsExist.id,
         },
         data: {
           birthDate: updateUserDto.birthDate,
-          identityNumber: updateUserDto.identityNumber
-        }
+          identityNumber: updateUserDto.identityNumber,
+        },
       });
 
       delete updateUserDto.birthDate;
@@ -267,12 +262,12 @@ export class UsersService {
     } else {
       await this.prisma.student.update({
         where: {
-          id: studentIsExist.id
+          id: studentIsExist.id,
         },
         data: {
           birthDate: updateUserDto.birthDate,
-          identityNumber: updateUserDto.identityNumber
-        }
+          identityNumber: updateUserDto.identityNumber,
+        },
       });
       delete updateUserDto.birthDate;
       delete updateUserDto.identityNumber;
@@ -312,17 +307,17 @@ export class UsersService {
             id: true,
             identityNumber: true,
             birthDate: true,
-            gender: true
-          }
+            gender: true,
+          },
         },
         teacher: {
           select: {
             id: true,
             identityNumber: true,
             birthDate: true,
-            gender: true
-          }
-        }
+            gender: true,
+          },
+        },
       },
       where: { id },
     });

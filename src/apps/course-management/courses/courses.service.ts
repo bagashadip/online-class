@@ -40,7 +40,13 @@ export class CoursesService {
       JOIN users u ON u."id" = t."userId"
       LEFT JOIN documentations d ON d."courseId" = c."id"`,
       {
-        orderableColumn: ['id', 'name', 'address', 'createdAt', 'assignmentLetter'],
+        orderableColumn: [
+          'id',
+          'name',
+          'address',
+          'createdAt',
+          'assignmentLetter',
+        ],
         searchableColumn: ['name', 'teacherName', 'status'],
         filterableColumn: [
           'id',
@@ -52,7 +58,7 @@ export class CoursesService {
           'courseCategoryId',
           'type',
           'schedule',
-          'assignmentLetter'
+          'assignmentLetter',
         ],
       },
       {
@@ -138,7 +144,7 @@ export class CoursesService {
       throw new BadRequestException('Course not found');
     }
 
-    const courseUpdate =  await this.prisma.course.update({
+    const courseUpdate = await this.prisma.course.update({
       where: {
         id,
       },
@@ -157,7 +163,7 @@ export class CoursesService {
             user: true,
           },
         });
-        
+
         const email = teacher.user.email;
         const subject = 'Pengajuan Sesi Kelas Disetujui';
         const templateName = 'teacher-class-approved';
@@ -217,20 +223,20 @@ export class CoursesService {
 
     /* Send verification email */
     // if (changeStatusCourseDto.status === 'verified_by_head') {
-      // const email = teacher.user.email;
-      // const subject = 'Pengajuan Sesi Kelas Disetujui';
-      // const templateName = 'teacher-class-approved';
-      // const params = {
-      //   teacher_name: teacher.user.name,
-      //   class_name: courseUpdate.name,
-      //   link_login: `${process.env.CMS_URL}/pengajar/login`,
-      // };
-      // const sendActivationEmail = await this.smtpEmailService.sendEmail(
-      //   email,
-      //   subject,
-      //   params,
-      //   templateName,
-      // );
+    // const email = teacher.user.email;
+    // const subject = 'Pengajuan Sesi Kelas Disetujui';
+    // const templateName = 'teacher-class-approved';
+    // const params = {
+    //   teacher_name: teacher.user.name,
+    //   class_name: courseUpdate.name,
+    //   link_login: `${process.env.CMS_URL}/pengajar/login`,
+    // };
+    // const sendActivationEmail = await this.smtpEmailService.sendEmail(
+    //   email,
+    //   subject,
+    //   params,
+    //   templateName,
+    // );
     // }
     /* End Send verification email */
 

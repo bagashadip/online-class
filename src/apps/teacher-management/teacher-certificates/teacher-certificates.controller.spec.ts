@@ -11,7 +11,9 @@ describe('TeacherCertificatesController', () => {
       providers: [TeacherCertificatesService],
     }).compile();
 
-    controller = module.get<TeacherCertificatesController>(TeacherCertificatesController);
+    controller = module.get<TeacherCertificatesController>(
+      TeacherCertificatesController,
+    );
   });
 
   it('should be defined', () => {

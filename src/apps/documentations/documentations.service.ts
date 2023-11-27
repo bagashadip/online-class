@@ -18,7 +18,14 @@ export class DocumentationsService {
       `
       SELECT d."id", d."courseId", d."mediaFile", d."material", d."status", d."createdAt" FROM documentations d`,
       {
-        orderableColumn: ['id', 'courseId', 'courseName', 'teacherName', 'status', 'createdAt'],
+        orderableColumn: [
+          'id',
+          'courseId',
+          'courseName',
+          'teacherName',
+          'status',
+          'createdAt',
+        ],
         searchableColumn: ['courseName', 'teacherName', 'status'],
       },
       {
@@ -30,16 +37,18 @@ export class DocumentationsService {
   }
 
   async findOne(id: string) {
-    const course = await this.prisma.documentation.findUnique({ where: { id } });
+    const course = await this.prisma.documentation.findUnique({
+      where: { id },
+    });
     if (!course) {
       throw new BadRequestException('Course not found');
     }
     return course;
   }
-  
+
   async create(createDocumentationDto: CreateDocumentationDto) {
     const course = await this.prisma.course.findUnique({
-      where: { id: createDocumentationDto.courseId }
+      where: { id: createDocumentationDto.courseId },
     });
 
     if (!course) {
@@ -55,7 +64,7 @@ export class DocumentationsService {
 
   async update(id: string, updateDocumentationDto: UpdateDocumentationDto) {
     const course = await this.prisma.course.findUnique({
-      where: { id: updateDocumentationDto.courseId }
+      where: { id: updateDocumentationDto.courseId },
     });
 
     if (!course) {
@@ -67,13 +76,15 @@ export class DocumentationsService {
         id,
       },
       data: {
-        ...updateDocumentationDto
-      }
+        ...updateDocumentationDto,
+      },
     });
   }
 
   async remove(id: string) {
-    const documentation = await this.prisma.documentation.findUnique({ where: { id } });
+    const documentation = await this.prisma.documentation.findUnique({
+      where: { id },
+    });
     if (!documentation) {
       throw new BadRequestException('Documentation not found');
     }
@@ -84,7 +95,10 @@ export class DocumentationsService {
     });
   }
 
-  async changeStatus(id: string, changeStatusDocumentationDto: ChangeStatusDocumentationDto) {
+  async changeStatus(
+    id: string,
+    changeStatusDocumentationDto: ChangeStatusDocumentationDto,
+  ) {
     const documentation = await this.prisma.documentation.update({
       where: {
         id,

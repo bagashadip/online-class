@@ -1,10 +1,31 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
 import { TeacherCertificatesService } from './teacher-certificates.service';
 import { CreateTeacherCertificateDto } from './dto/create-teacher-certificate.dto';
 import { UpdateTeacherCertificateDto } from './dto/update-teacher-certificate.dto';
-import { ApiBearerAuth, ApiCreatedResponse, ApiExcludeController, ApiOkResponse, ApiTags, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiCreatedResponse,
+  ApiExcludeController,
+  ApiOkResponse,
+  ApiTags,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '@/apps/auth/guards/jwt-auth.guard';
-import { CheckPermissions, Permissions, PermissionsGuard } from '@/utils/casl/permissions.guard';
+import {
+  CheckPermissions,
+  Permissions,
+  PermissionsGuard,
+} from '@/utils/casl/permissions.guard';
 import { TeacherCertificateEntity } from './entities/teacher-certificate.entity';
 import { DataTableDto } from '@/utils/datatable/datatable.dto';
 
@@ -13,7 +34,9 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 @ApiExcludeController()
 @ApiBearerAuth('JWT')
 export class TeacherCertificatesController {
-  constructor(private readonly teacherCertificatesService: TeacherCertificatesService) {}
+  constructor(
+    private readonly teacherCertificatesService: TeacherCertificatesService,
+  ) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -23,13 +46,13 @@ export class TeacherCertificatesController {
       type: 'object',
       properties: {
         data: {
-          $ref: getSchemaPath(TeacherCertificateEntity)
+          $ref: getSchemaPath(TeacherCertificateEntity),
         },
         total: {
-          type: 'number'
-        }
-      }
-    }
+          type: 'number',
+        },
+      },
+    },
   })
   findAll(@Query() query: DataTableDto) {
     return this.teacherCertificatesService.findAll(query);
@@ -37,7 +60,10 @@ export class TeacherCertificatesController {
 
   @Post()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.CREATE, 'user-management:teacher-certificates'])
+  @CheckPermissions([
+    Permissions.CREATE,
+    'user-management:teacher-certificates',
+  ])
   @ApiCreatedResponse({ type: TeacherCertificateEntity })
   create(@Body() createTeacherCertificateDto: CreateTeacherCertificateDto) {
     return this.teacherCertificatesService.create(createTeacherCertificateDto);
@@ -52,14 +78,26 @@ export class TeacherCertificatesController {
 
   @Patch(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.UPDATE, 'user-management:teacher-certificates'])
-  update(@Param('id') id: string, @Body() updateTeacherCertificateDto: UpdateTeacherCertificateDto) {
-    return this.teacherCertificatesService.update(id, updateTeacherCertificateDto);
+  @CheckPermissions([
+    Permissions.UPDATE,
+    'user-management:teacher-certificates',
+  ])
+  update(
+    @Param('id') id: string,
+    @Body() updateTeacherCertificateDto: UpdateTeacherCertificateDto,
+  ) {
+    return this.teacherCertificatesService.update(
+      id,
+      updateTeacherCertificateDto,
+    );
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @CheckPermissions([Permissions.DELETE, 'user-management:teacher-certificates'])
+  @CheckPermissions([
+    Permissions.DELETE,
+    'user-management:teacher-certificates',
+  ])
   remove(@Param('id') id: string) {
     return this.teacherCertificatesService.remove(id);
   }

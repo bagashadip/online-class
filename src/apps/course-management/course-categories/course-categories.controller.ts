@@ -32,7 +32,9 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 @ApiTags('Course Management')
 @ApiBearerAuth('JWT')
 export class CourseCategoriesController {
-  constructor(private readonly courseCategoriesService: CourseCategoriesService) {}
+  constructor(
+    private readonly courseCategoriesService: CourseCategoriesService,
+  ) {}
 
   @Get('categories')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -80,7 +82,10 @@ export class CourseCategoriesController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-management:categories'])
   @ApiOkResponse({ type: CourseCategoryEntity })
-  update(@Param('id') id: string, @Body() updateCourseCategoryDto: UpdateCourseCategoryDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateCourseCategoryDto: UpdateCourseCategoryDto,
+  ) {
     return this.courseCategoriesService.update(id, updateCourseCategoryDto);
   }
 

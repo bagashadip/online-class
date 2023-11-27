@@ -39,7 +39,7 @@ export class AuthService {
 
     // return authRegisterTeacherDto;
     const usernameIsExists = await this.usersService.findByUsernameOrEmail(
-      authRegisterTeacherDto.username
+      authRegisterTeacherDto.username,
     );
 
     if (usernameIsExists && usernameIsExists.isActive) {
@@ -47,7 +47,7 @@ export class AuthService {
     }
 
     const emailIsExists = await this.usersService.findByUsernameOrEmail(
-      authRegisterTeacherDto.email
+      authRegisterTeacherDto.email,
     );
 
     if (emailIsExists && emailIsExists.isActive) {
@@ -57,23 +57,26 @@ export class AuthService {
     if (emailIsExists) {
       const isTeacherExist = await this.prisma.teacher.findFirst({
         where: {
-          userId: emailIsExists.id
-        }
+          userId: emailIsExists.id,
+        },
       });
-  
+
       if (isTeacherExist && isTeacherExist.status !== 'reject') {
         throw new BadRequestException('Teacher already exist.');
       }
     }
 
     // Has password
-    authRegisterTeacherDto.password = await bcrypt.hash(authRegisterTeacherDto.password, 10);
+    authRegisterTeacherDto.password = await bcrypt.hash(
+      authRegisterTeacherDto.password,
+      10,
+    );
 
     // check role exists
     if (authRegisterTeacherDto.roleId) {
       const role = await this.prisma.role.findFirst({
-        where: { id: authRegisterTeacherDto.roleId }
-      })
+        where: { id: authRegisterTeacherDto.roleId },
+      });
 
       if (!role) {
         throw new BadRequestException('Role not found');
@@ -86,13 +89,8 @@ export class AuthService {
       }
     }
 
-    const { 
-      teacher, 
-      organization, 
-      institution, 
-      certificate, 
-      ...userData 
-    } = authRegisterTeacherDto; 
+    const { teacher, organization, institution, certificate, ...userData } =
+      authRegisterTeacherDto;
 
     userData.isActive = false;
     delete userData['recaptchaToken'];
@@ -100,52 +98,54 @@ export class AuthService {
     if (emailIsExists && emailIsExists.isActive === false) {
       user = await this.prisma.user.update({
         where: {
-          email: userData.email
+          email: userData.email,
         },
         data: {
-          ...userData
-        }
+          ...userData,
+        },
       });
 
       const existTeacher = await this.prisma.teacher.findFirst({
         where: {
-          userId: user.id
+          userId: user.id,
         },
         include: {
           teacherCertificate: true,
           teacherInstitution: true,
-          teacherOrganization: true
-        }
+          teacherOrganization: true,
+        },
       });
 
       if (existTeacher.teacherCertificate) {
         const deleteCertificate = await this.prisma.teacherCertificate.delete({
           where: {
-            id: existTeacher.teacherCertificate.id
-          }
+            id: existTeacher.teacherCertificate.id,
+          },
         });
       }
 
       if (existTeacher.teacherInstitution) {
         const deleteInstitution = await this.prisma.teacherInstitution.delete({
           where: {
-            id: existTeacher.teacherInstitution.id
-          }
+            id: existTeacher.teacherInstitution.id,
+          },
         });
       }
 
       if (existTeacher.teacherOrganization) {
-        const deleteOrganization = await this.prisma.teacherOrganization.delete({
-          where: {
-            id: existTeacher.teacherOrganization.id
-          }
-        });
+        const deleteOrganization = await this.prisma.teacherOrganization.delete(
+          {
+            where: {
+              id: existTeacher.teacherOrganization.id,
+            },
+          },
+        );
       }
     } else {
       user = await this.prisma.user.create({
         data: {
-          ...userData
-        }
+          ...userData,
+        },
       });
     }
 
@@ -156,22 +156,22 @@ export class AuthService {
     if (emailIsExists && emailIsExists.isActive === false) {
       createTeacher = await this.prisma.teacher.update({
         where: {
-          userId: user.id
+          userId: user.id,
         },
         data: {
-          ...teacher
-        }
+          ...teacher,
+        },
       });
     } else {
       createTeacher = await this.prisma.teacher.create({
-        data: teacher
+        data: teacher,
       });
     }
-    
+
     if (registerType === 'organisasi') {
       organization.teacherId = createTeacher.id;
       const teacherOrganization = await this.prisma.teacherOrganization.create({
-        data: organization
+        data: organization,
       });
 
       /* Send verification email */
@@ -179,34 +179,34 @@ export class AuthService {
       const subject = 'Berhasil Mendaftar Menjadi Pengajar!';
       const templateName = 'teacher-register-activation';
       const params = {
-        "teacher_name": user.name,
+        teacher_name: user.name,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
 
       return {
         status: true,
-        message: 'Teacher with type organization has been created'
-      }
+        message: 'Teacher with type organization has been created',
+      };
     }
 
     if (registerType === 'individu') {
       if (institution) {
         institution.teacherId = createTeacher.id;
         const teacherInstitution = await this.prisma.teacherInstitution.create({
-          data: institution
+          data: institution,
         });
       }
 
       if (certificate) {
         certificate.teacherId = createTeacher.id;
         const teacherCertificate = await this.prisma.teacherCertificate.create({
-          data: certificate
+          data: certificate,
         });
       }
 
@@ -215,27 +215,29 @@ export class AuthService {
       const subject = 'Berhasil Mendaftar Menjadi Pengajar!';
       const templateName = 'teacher-register-activation';
       const params = {
-        "teacher_name": user.name,
+        teacher_name: user.name,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
 
       return {
         status: true,
-        message: 'Teacher with type individu has been created'
-      }
-      
+        message: 'Teacher with type individu has been created',
+      };
     }
   }
 
-  async registerStudent(authRegisterStudentDto: AuthRegisterStudentDto, urlHost: string) {
+  async registerStudent(
+    authRegisterStudentDto: AuthRegisterStudentDto,
+    urlHost: string,
+  ) {
     const usernameIsExists = await this.usersService.findByUsernameOrEmail(
-      authRegisterStudentDto.username
+      authRegisterStudentDto.username,
     );
 
     if (usernameIsExists) {
@@ -243,7 +245,7 @@ export class AuthService {
     }
 
     const emailIsExists = await this.usersService.findByUsernameOrEmail(
-      authRegisterStudentDto.email
+      authRegisterStudentDto.email,
     );
 
     if (emailIsExists) {
@@ -251,13 +253,16 @@ export class AuthService {
     }
 
     // Has password
-    authRegisterStudentDto.password = await bcrypt.hash(authRegisterStudentDto.password, 10);
+    authRegisterStudentDto.password = await bcrypt.hash(
+      authRegisterStudentDto.password,
+      10,
+    );
 
     // check role exists
     if (authRegisterStudentDto.roleId) {
       const role = await this.prisma.role.findFirst({
-        where: { id: authRegisterStudentDto.roleId }
-      })
+        where: { id: authRegisterStudentDto.roleId },
+      });
 
       if (!role) {
         throw new BadRequestException('Role not found');
@@ -270,39 +275,43 @@ export class AuthService {
     delete userData['recaptchaToken'];
     const user = await this.prisma.user.create({
       data: {
-        ...userData
-      }
+        ...userData,
+      },
     });
 
     student.userId = user.id;
     const createStudent = await this.prisma.student.create({
-      data: student
+      data: student,
     });
 
     if (createStudent) {
       const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
-      const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '5m' });
+      const token = jwt.sign(
+        { userId: user.id, email: user.email },
+        secretKey,
+        { expiresIn: '5m' },
+      );
       const url = `${process.env.PORTAL_URL}/activation-account?token=${token}`;
 
       const email = user.email;
       const subject = 'Aktivasi Akun Kelas Bersama by Jakarta Smart City';
       const templateName = 'student-register-activation';
       const params = {
-        "student_name": user.name,
-        "activation_link": url
+        student_name: user.name,
+        activation_link: url,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
     }
 
     return {
       status: true,
-      message: 'Student has been created'
-    }
+      message: 'Student has been created',
+    };
   }
 
   async login(authLoginDto: AuthLoginDto) {
@@ -346,11 +355,11 @@ export class AuthService {
             ...user.role,
           },
           teacher: {
-            ...user.teacher
+            ...user.teacher,
           },
           student: {
-            ...user.student
-          }
+            ...user.student,
+          },
         },
       };
     } catch (err) {
@@ -397,8 +406,8 @@ export class AuthService {
       const password = await bcrypt.hash(authResetPasswordDto.password, 10);
       const user = await this.prisma.user.findFirst({
         where: {
-          id: userId
-        }
+          id: userId,
+        },
       });
 
       if (!user) {
@@ -407,19 +416,18 @@ export class AuthService {
 
       const updatePassword = await this.prisma.user.update({
         where: {
-          id: userId
+          id: userId,
         },
         data: {
-          password: password
-        }
+          password: password,
+        },
       });
 
       if (updatePassword) {
         return {
           status: 1,
-          message: 'Your password has been changed.'
-        }
-        
+          message: 'Your password has been changed.',
+        };
       }
     } catch (error) {
       if (error.name === 'TokenExpiredError') {
@@ -430,7 +438,10 @@ export class AuthService {
     }
   }
 
-  async requestResetPassword(authRequestResetPasswordDto: AuthRequestResetPasswordDto, urlHost: string) {
+  async requestResetPassword(
+    authRequestResetPasswordDto: AuthRequestResetPasswordDto,
+    urlHost: string,
+  ) {
     const user = await this.prisma.user.findFirst({
       where: {
         email: authRequestResetPasswordDto.email,
@@ -438,8 +449,8 @@ export class AuthService {
       },
       include: {
         student: true,
-        teacher: true
-      }
+        teacher: true,
+      },
     });
 
     if (!user) {
@@ -453,26 +464,28 @@ export class AuthService {
       envUrl = process.env.CMS_URL;
     }
     const secretKey = process.env.JWT_EMAIL_TOKEN_SECRET;
-    const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, { expiresIn: '10m' });
+    const token = jwt.sign({ userId: user.id, email: user.email }, secretKey, {
+      expiresIn: '10m',
+    });
     const url = `${envUrl}/change-password?token=${token}`;
 
     const email = user.email;
     const subject = 'Konfirmasi reset password';
     const templateName = 'reset-password';
     const params = {
-      "name": user.name,
-      "change_password_link": url
+      name: user.name,
+      change_password_link: url,
     };
     const sendActivationEmail = await this.smtpEmailService.sendEmail(
       email,
       subject,
       params,
-      templateName
+      templateName,
     );
 
     return {
       status: 1,
-      message: 'Email has been sent.'
-    }
+      message: 'Email has been sent.',
+    };
   }
 }

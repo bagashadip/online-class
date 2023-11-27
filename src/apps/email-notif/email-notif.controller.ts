@@ -9,10 +9,16 @@ export class EmailNotifController {
   constructor(private readonly emailNotifService: EmailNotifService) {}
 
   @Post('resend-activation')
-  resendActivation(@Body() resendActivationDto: ResendActivationDto, @Request() req) {
+  resendActivation(
+    @Body() resendActivationDto: ResendActivationDto,
+    @Request() req,
+  ) {
     const host = req.get('host');
     const protocol = req.protocol;
     const urlHost = `${protocol}://${host}`;
-    return this.emailNotifService.resendActivation(resendActivationDto, urlHost);
+    return this.emailNotifService.resendActivation(
+      resendActivationDto,
+      urlHost,
+    );
   }
 }

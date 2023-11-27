@@ -77,8 +77,15 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'user-management:users'])
   @ApiOkResponse({ type: ChangePasswordDto })
-  updatePassword(@Param('id') id: string, @Body() changePasswordDto: ChangePasswordDto) {
-    return this.usersService.changePassword(id, changePasswordDto.oldPassword, changePasswordDto.newPassword);
+  updatePassword(
+    @Param('id') id: string,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    return this.usersService.changePassword(
+      id,
+      changePasswordDto.oldPassword,
+      changePasswordDto.newPassword,
+    );
   }
 
   @Patch(':id')

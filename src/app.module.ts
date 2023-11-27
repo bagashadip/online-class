@@ -27,7 +27,7 @@ import { TeacherCoursesModule } from './apps/courses/teacher-courses.module';
 import { CourseStudentsModule } from './apps/course-students/course-students.module';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { DocumentationManagementModule } from './apps/documentation-management/documentations/documentation-management.module';
-import { join } from 'path'; 
+import { join } from 'path';
 import { S3Module } from './apps/s3/s3.module';
 import { EmailNotifModule } from './apps/email-notif/email-notif.module';
 
@@ -40,7 +40,7 @@ import { EmailNotifModule } from './apps/email-notif/email-notif.module';
     }),
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', '../assets'),
-      serveRoot: '/api/assets/'
+      serveRoot: '/api/assets/',
     }),
     PrismaModule,
     OfficesModule,
@@ -64,7 +64,7 @@ import { EmailNotifModule } from './apps/email-notif/email-notif.module';
     CourseStudentsModule,
     DocumentationManagementModule,
     S3Module,
-    EmailNotifModule
+    EmailNotifModule,
   ],
   controllers: [AppController],
   providers: [AppService, RecaptchaV3Service],

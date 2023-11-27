@@ -20,8 +20,17 @@ export class SmtpEmailService {
     });
   }
 
-  async sendEmail(to: string, subject: string, params: object, templateName: string) {
-    const templatePath = join(__dirname, '../../../', `../assets/email-template/${templateName}.hbs`);
+  async sendEmail(
+    to: string,
+    subject: string,
+    params: object,
+    templateName: string,
+  ) {
+    const templatePath = join(
+      __dirname,
+      '../../../',
+      `../assets/email-template/${templateName}.hbs`,
+    );
     const source = await fs.readFile(templatePath, 'utf8');
     const template = Handlebars.compile(source);
     const compiledHtml = template(params);
@@ -37,7 +46,7 @@ export class SmtpEmailService {
       console.log('Email sent:', info.response);
       return {
         status: 1,
-        message: info.response
+        message: info.response,
       };
     } catch (error) {
       console.error('Error sending email:', error);

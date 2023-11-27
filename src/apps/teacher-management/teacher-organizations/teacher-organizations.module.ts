@@ -4,6 +4,6 @@ import { TeacherOrganizationsController } from './teacher-organizations.controll
 
 @Module({
   controllers: [TeacherOrganizationsController],
-  providers: [TeacherOrganizationsService]
+  providers: [TeacherOrganizationsService],
 })
 export class TeacherOrganizationsModule {}

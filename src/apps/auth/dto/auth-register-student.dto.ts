@@ -1,7 +1,16 @@
-import { CreateStudentDto } from "@/apps/students/dto/create-student.dto";
-import { ApiProperty } from "@nestjs/swagger";
-import { Type } from "class-transformer";
-import { IsBoolean, IsEmail, IsNotEmpty, IsObject, IsOptional, IsPhoneNumber, MinLength, ValidateNested } from "class-validator";
+import { CreateStudentDto } from '@/apps/students/dto/create-student.dto';
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsEmail,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsPhoneNumber,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 export class AuthRegisterStudentDto {
   @ApiProperty()
@@ -45,5 +54,5 @@ export class AuthRegisterStudentDto {
   @IsNotEmpty({ message: 'student is required' })
   @ValidateNested()
   @Type(() => CreateStudentDto)
-  student: CreateStudentDto
+  student: CreateStudentDto;
 }

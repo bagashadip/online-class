@@ -4,6 +4,6 @@ import { TeacherCertificatesController } from './teacher-certificates.controller
 
 @Module({
   controllers: [TeacherCertificatesController],
-  providers: [TeacherCertificatesService]
+  providers: [TeacherCertificatesService],
 })
 export class TeacherCertificatesModule {}

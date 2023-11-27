@@ -99,14 +99,22 @@ export class CoursesController {
   @Get('download-certificate/:id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.READ, 'courses:courses'])
-  async downloadCertificate(@Request() req, @Res() res: Response, @Param('id') courseId: string) {
-    const pdfBuffer = await this.coursesService.generateCertificate(req.user.id, courseId);
+  async downloadCertificate(
+    @Request() req,
+    @Res() res: Response,
+    @Param('id') courseId: string,
+  ) {
+    const pdfBuffer = await this.coursesService.generateCertificate(
+      req.user.id,
+      courseId,
+    );
 
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'attachment; filename=certificate.pdf');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename=certificate.pdf',
+    );
 
     res.end(pdfBuffer);
-    
   }
-
 }

@@ -9,7 +9,7 @@ import { promises as fs } from 'fs';
 import { format } from 'date-fns';
 import idLocale from 'date-fns/locale/id';
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
-import fontkit  from 'fontkit';
+import fontkit from 'fontkit';
 import { SmtpEmailService } from '@/utils/smtp/smtp-email.service';
 
 @Injectable()
@@ -36,9 +36,26 @@ export class CoursesService {
       JOIN users u ON u."id" = t."userId"
       LEFT JOIN documentations d ON d."courseId" = c."id"`,
       {
-        orderableColumn: ['id', 'name', 'address', 'createdAt', 'assignmentLetter'],
+        orderableColumn: [
+          'id',
+          'name',
+          'address',
+          'createdAt',
+          'assignmentLetter',
+        ],
         searchableColumn: ['name', 'type', 'status'],
-        filterableColumn: ['id', 'name', 'phone', 'status', 'teacherId', 'courseStatusId', 'courseCategoryId', 'type', 'schedule', 'assignmentLetter']
+        filterableColumn: [
+          'id',
+          'name',
+          'phone',
+          'status',
+          'teacherId',
+          'courseStatusId',
+          'courseCategoryId',
+          'type',
+          'schedule',
+          'assignmentLetter',
+        ],
       },
       {
         ...params,
@@ -64,7 +81,7 @@ export class CoursesService {
       LEFT JOIN documentations d ON d."courseId" = c."id"
       WHERE c."id" = CAST(${id} AS UUID)
     `;
-    
+
     if (!course) {
       throw new BadRequestException('Course not found');
     }
@@ -85,8 +102,8 @@ export class CoursesService {
       where: { id: createCourseDto.teacherId },
       include: {
         user: true,
-        teacherOrganization: true
-      }
+        teacherOrganization: true,
+      },
     });
 
     if (!teacher) {
@@ -94,7 +111,7 @@ export class CoursesService {
     }
 
     const category = await this.prisma.courseCategory.findFirst({
-      where: { id: createCourseDto.courseCategoryId }
+      where: { id: createCourseDto.courseCategoryId },
     });
 
     if (!category) {
@@ -102,13 +119,13 @@ export class CoursesService {
     }
 
     const place = await this.prisma.place.findFirst({
-      where: { id: createCourseDto.placeId }
+      where: { id: createCourseDto.placeId },
     });
 
     if (!place) {
       throw new BadRequestException('Place not found');
     }
-    
+
     createCourseDto.isActive = false;
     createCourseDto.courseStatusId = 'pending';
     const createCourse = this.prisma.course.create({
@@ -123,14 +140,14 @@ export class CoursesService {
       const subject = 'Berhasil Mengajukan Sesi Kelas!';
       const templateName = 'teacher-class-verification';
       const params = {
-        "teacher_name": teacher.user.name,
-        "class_name": createCourseDto.name,
+        teacher_name: teacher.user.name,
+        class_name: createCourseDto.name,
       };
       const sendActivationEmail = await this.smtpEmailService.sendEmail(
         email,
         subject,
         params,
-        templateName
+        templateName,
       );
       /* End Send verification email */
     }
@@ -144,9 +161,7 @@ export class CoursesService {
     });
 
     if (!courseIsExists) {
-      throw new BadRequestException(
-        'Course not found',
-      );
+      throw new BadRequestException('Course not found');
     }
 
     return this.prisma.course.update({
@@ -179,7 +194,7 @@ export class CoursesService {
       LEFT JOIN teacher_organizations tor ON tor."teacherId" = t."id"
       WHERE u."id" = CAST(${userId} AS UUID)
     `;
-    
+
     if (!user) {
       throw new BadRequestException('Teacher not found');
     }
@@ -187,17 +202,19 @@ export class CoursesService {
     const teacherId = user[0].teacherId;
     const registerType = user[0].registerType;
     const course = await this.prisma.course.findFirst({
-      where: { id: courseId, teacherId: teacherId}
+      where: { id: courseId, teacherId: teacherId },
     });
 
     if (!course) {
       throw new BadRequestException('Course not found');
     }
-    
+
     if (course.courseStatusId !== 'verified_by_head') {
-      throw new BadRequestException('Course status must be verified by the head')
+      throw new BadRequestException(
+        'Course status must be verified by the head',
+      );
     }
-    
+
     const schedule = course.schedule;
     const dateObjects = schedule.map((date) => new Date(date));
 
@@ -214,39 +231,79 @@ export class CoursesService {
     pdfDoc.registerFontkit(fontkit);
 
     // Load a custom font (you can also use standard fonts)
-    const cookieRegularPath = join(__dirname, '../../../', '../assets/certificate/fonts/Cookie-Regular.ttf');
+    const cookieRegularPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/fonts/Cookie-Regular.ttf',
+    );
     const cookieRegularBytes = await fs.readFile(cookieRegularPath);
     const cookieRegularFont = await pdfDoc.embedFont(cookieRegularBytes);
 
-    const circularStdBookPath = join(__dirname, '../../../', '../assets/certificate/fonts/CircularStd-Book.otf');
+    const circularStdBookPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/fonts/CircularStd-Book.otf',
+    );
     const circularStdBookBytes = await fs.readFile(circularStdBookPath);
     const circularStdBookFont = await pdfDoc.embedFont(circularStdBookBytes);
 
-    const circularStdBoldPath = join(__dirname, '../../../', '../assets/certificate/fonts/CircularStd-Bold.otf');
+    const circularStdBoldPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/fonts/CircularStd-Bold.otf',
+    );
     const circularStdBoldBytes = await fs.readFile(circularStdBoldPath);
     const circularStdBoldFont = await pdfDoc.embedFont(circularStdBoldBytes);
 
-    const circularStdBlackPath = join(__dirname, '../../../', '../assets/certificate/fonts/CircularStd-Black.otf');
+    const circularStdBlackPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/fonts/CircularStd-Black.otf',
+    );
     const circularStdBlackBytes = await fs.readFile(circularStdBlackPath);
     const circularStdBlackFont = await pdfDoc.embedFont(circularStdBlackBytes);
 
     // Load an image to use as the background
-    const backgroundPath = join(__dirname, '../../../', '../assets/certificate/background.png');
+    const backgroundPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/background.png',
+    );
     const backgroundImageBytes = await fs.readFile(backgroundPath);
 
-    const dkiPath = join(__dirname, '../../../', '../assets/certificate/dki-logo.png');
+    const dkiPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/dki-logo.png',
+    );
     const dkiImageBytes = await fs.readFile(dkiPath);
 
-    const jscPath = join(__dirname, '../../../', '../assets/certificate/jsc-logo.png');
+    const jscPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/jsc-logo.png',
+    );
     const jscImageBytes = await fs.readFile(jscPath);
 
-    const barcodePath = join(__dirname, '../../../', '../assets/certificate/barcode.png');
+    const barcodePath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/barcode.png',
+    );
     const barcodeImageBytes = await fs.readFile(barcodePath);
 
-    const bottomLeftPath = join(__dirname, '../../../', '../assets/certificate/bottom-left.png');
+    const bottomLeftPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/bottom-left.png',
+    );
     const bottomLeftImageBytes = await fs.readFile(bottomLeftPath);
 
-    const bottomRightPath = join(__dirname, '../../../', '../assets/certificate/bottom-right.png');
+    const bottomRightPath = join(
+      __dirname,
+      '../../../',
+      '../assets/certificate/bottom-right.png',
+    );
     const bottomRightImageBytes = await fs.readFile(bottomRightPath);
 
     const backgroundImage = await pdfDoc.embedPng(backgroundImageBytes);
@@ -308,7 +365,10 @@ export class CoursesService {
 
     // Add Diberikan Kepada text
     page.drawText('Diberikan Kepada:', {
-      x: (width - circularStdBookFont.widthOfTextAtSize('Diberikan Kepada:', 11)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize('Diberikan Kepada:', 11)) /
+        2,
       y: height - 100 - 11,
       size: 11,
       font: circularStdBookFont,
@@ -317,7 +377,8 @@ export class CoursesService {
     });
 
     // Add Name text
-    const certName = registerType === 'individu' ? user[0].name : user[0].companyName;
+    const certName =
+      registerType === 'individu' ? user[0].name : user[0].companyName;
     page.drawText(certName, {
       x: (width - cookieRegularFont.widthOfTextAtSize(certName, 37)) / 2,
       y: height - 110 - 37,
@@ -341,7 +402,13 @@ export class CoursesService {
 
     // Add detail text
     page.drawText('atas partisipasinya sebagai ', {
-      x: (width - circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai Pemateri', 14)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize(
+            'atas partisipasinya sebagai Pemateri',
+            14,
+          )) /
+        2,
       y: height - 180 - 14,
       size: 14,
       font: circularStdBookFont,
@@ -349,11 +416,21 @@ export class CoursesService {
       rotate: degrees(0),
     });
 
-
     // Draw the "Pemateri" part with the custom font
-    const textX = (width - circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai Pemateri', 14)) / 2;
+    const textX =
+      (width -
+        circularStdBookFont.widthOfTextAtSize(
+          'atas partisipasinya sebagai Pemateri',
+          14,
+        )) /
+      2;
     page.drawText('Pemateri', {
-      x: textX + circularStdBookFont.widthOfTextAtSize('atas partisipasinya sebagai ', 14),
+      x:
+        textX +
+        circularStdBookFont.widthOfTextAtSize(
+          'atas partisipasinya sebagai ',
+          14,
+        ),
       y: height - 180 - 14,
       size: 14,
       font: circularStdBlackFont,
@@ -363,7 +440,13 @@ export class CoursesService {
 
     // Add detail text
     page.drawText('untuk program ', {
-      x: (width - circularStdBookFont.widthOfTextAtSize('untuk program Kelas Bersama Jakarta Smart City', 14)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize(
+            'untuk program Kelas Bersama Jakarta Smart City',
+            14,
+          )) /
+        2,
       y: height - 200 - 14,
       size: 14,
       font: circularStdBookFont,
@@ -372,9 +455,17 @@ export class CoursesService {
     });
 
     // custom font for Kelas Bersama Jakarta Smart City
-    const textXkBJsc = (width - circularStdBookFont.widthOfTextAtSize('untuk program Kelas Bersama Jakarta Smart City', 14)) / 2;
+    const textXkBJsc =
+      (width -
+        circularStdBookFont.widthOfTextAtSize(
+          'untuk program Kelas Bersama Jakarta Smart City',
+          14,
+        )) /
+      2;
     page.drawText('Kelas Bersama Jakarta Smart City', {
-      x: textXkBJsc + circularStdBookFont.widthOfTextAtSize('untuk program ', 14),
+      x:
+        textXkBJsc +
+        circularStdBookFont.widthOfTextAtSize('untuk program ', 14),
       y: height - 200 - 14,
       size: 14,
       font: circularStdBlackFont,
@@ -385,7 +476,13 @@ export class CoursesService {
     // Add detail text
     const certClassName = course.name;
     page.drawText('di sesi kelas ', {
-      x: (width - circularStdBookFont.widthOfTextAtSize(`${'di sesi kelas'} ${certClassName}`, 14)) / 2,
+      x:
+        (width -
+          circularStdBookFont.widthOfTextAtSize(
+            `${'di sesi kelas'} ${certClassName}`,
+            14,
+          )) /
+        2,
       y: height - 220 - 14,
       size: 14,
       font: circularStdBookFont,
@@ -394,9 +491,17 @@ export class CoursesService {
     });
 
     // custom font for nama kelas
-    const textNamaKelas = (width - circularStdBookFont.widthOfTextAtSize(`${'di sesi kelas'} ${certClassName}`, 14)) / 2;
+    const textNamaKelas =
+      (width -
+        circularStdBookFont.widthOfTextAtSize(
+          `${'di sesi kelas'} ${certClassName}`,
+          14,
+        )) /
+      2;
     page.drawText(certClassName, {
-      x: textNamaKelas + circularStdBookFont.widthOfTextAtSize('di sesi kelas ', 14),
+      x:
+        textNamaKelas +
+        circularStdBookFont.widthOfTextAtSize('di sesi kelas ', 14),
       y: height - 220 - 14,
       size: 14,
       font: circularStdBlackFont,
@@ -405,9 +510,17 @@ export class CoursesService {
     });
 
     // Add detail text
-    const releaseDate = format(new Date(courseDate), 'dd MMMM yyyy',{ locale: idLocale });
+    const releaseDate = format(new Date(courseDate), 'dd MMMM yyyy', {
+      locale: idLocale,
+    });
     page.drawText('Jakarta, ' + releaseDate, {
-      x: (width - circularStdBoldFont.widthOfTextAtSize('Jakarta, '  + releaseDate, 11)) / 2,
+      x:
+        (width -
+          circularStdBoldFont.widthOfTextAtSize(
+            'Jakarta, ' + releaseDate,
+            11,
+          )) /
+        2,
       y: height - 265 - 11,
       size: 11,
       font: circularStdBoldFont,
@@ -416,7 +529,13 @@ export class CoursesService {
     });
 
     page.drawText('Kepala BLUD Jakarta Smart City', {
-      x: (width - circularStdBoldFont.widthOfTextAtSize('Kepala BLUD Jakarta Smart City', 11)) / 2,
+      x:
+        (width -
+          circularStdBoldFont.widthOfTextAtSize(
+            'Kepala BLUD Jakarta Smart City',
+            11,
+          )) /
+        2,
       y: height - 280 - 11,
       size: 11,
       font: circularStdBoldFont,
@@ -427,14 +546,20 @@ export class CoursesService {
     // Add barcode on top right
     page.drawImage(barcodeImage, {
       x: (width - 55) / 2,
-      y: height - 300 - 55, 
+      y: height - 300 - 55,
       width: 55,
       height: 55,
     });
 
     // Yudhis
     page.drawText('Yudhistira Nugraha, DPhil', {
-      x: (width - circularStdBoldFont.widthOfTextAtSize('Yudhistira Nugraha, DPhil', 11)) / 2,
+      x:
+        (width -
+          circularStdBoldFont.widthOfTextAtSize(
+            'Yudhistira Nugraha, DPhil',
+            11,
+          )) /
+        2,
       y: height - 360 - 11,
       size: 11,
       font: circularStdBoldFont,
@@ -445,5 +570,4 @@ export class CoursesService {
     const pdfBytes = await pdfDoc.save();
     return pdfBytes;
   }
-
 }

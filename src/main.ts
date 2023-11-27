@@ -8,7 +8,10 @@ import configs from './configs';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  if (Object.prototype.hasOwnProperty.call(process.env, 'BASE_PATH') && process.env.BASE_PATH !== '') {
+  if (
+    Object.prototype.hasOwnProperty.call(process.env, 'BASE_PATH') &&
+    process.env.BASE_PATH !== ''
+  ) {
     app.setGlobalPrefix(process.env.BASE_PATH);
   }
 

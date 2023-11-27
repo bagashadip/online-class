@@ -1,4 +1,6 @@
 import { PartialType } from '@nestjs/swagger';
 import { CreateCourseStudentDto } from './create-course-student.dto';
 
-export class UpdateCourseStudentDto extends PartialType(CreateCourseStudentDto) {}
+export class UpdateCourseStudentDto extends PartialType(
+  CreateCourseStudentDto,
+) {}

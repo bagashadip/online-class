@@ -4,12 +4,25 @@ import { CreateTeacherOrganizationDto } from '@/apps/teacher-management/teacher-
 import { CreateTeacherDto } from '@/apps/teacher-management/teachers/dto/create-teacher.dto';
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsDate, IsEmail, IsIn, IsNotEmpty, IsObject, IsOptional, IsPhoneNumber, MinLength, ValidateNested } from 'class-validator';
+import {
+  IsBoolean,
+  IsDate,
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsPhoneNumber,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 export class AuthRegisterTeacherDto {
   @ApiProperty()
   @IsNotEmpty({ message: 'register_type is required' })
-  @IsIn(['individu', 'organisasi'], { message: 'register_type must be either "individu" or "organisasi"' })
+  @IsIn(['individu', 'organisasi'], {
+    message: 'register_type must be either "individu" or "organisasi"',
+  })
   register_type: string;
 
   @ApiProperty()
@@ -60,19 +73,19 @@ export class AuthRegisterTeacherDto {
   @IsOptional()
   @ValidateNested()
   @Type(() => CreateTeacherOrganizationDto)
-  organization: CreateTeacherOrganizationDto
+  organization: CreateTeacherOrganizationDto;
 
   @ApiProperty()
   @IsObject()
   @IsOptional()
   @ValidateNested()
   @Type(() => CreateTeacherInstitutionDto)
-  institution: CreateTeacherInstitutionDto
+  institution: CreateTeacherInstitutionDto;
 
   @ApiProperty()
   @IsObject()
   @IsOptional()
   @ValidateNested()
   @Type(() => CreateTeacherCertificateDto)
-  certificate: CreateTeacherCertificateDto
+  certificate: CreateTeacherCertificateDto;
 }

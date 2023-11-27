@@ -1,21 +1,21 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
+import { IsNotEmpty } from 'class-validator';
 
 export class CreateDocumentationDto {
-    @ApiProperty()
-    id: string;
+  @ApiProperty()
+  id: string;
 
-    @ApiProperty()
-    @IsNotEmpty()
-    courseId: string;
+  @ApiProperty()
+  @IsNotEmpty()
+  courseId: string;
 
-    @ApiProperty()
-    mediaFile: string[];
+  @ApiProperty()
+  mediaFile: string[];
 
-    @ApiProperty()
-    material: string;
+  @ApiProperty()
+  material: string;
 
-    @ApiProperty()
-    @IsNotEmpty()
-    status: string;
+  @ApiProperty()
+  @IsNotEmpty()
+  status: string;
 }

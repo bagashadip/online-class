@@ -9,7 +9,9 @@ describe('TeacherCertificatesService', () => {
       providers: [TeacherCertificatesService],
     }).compile();
 
-    service = module.get<TeacherCertificatesService>(TeacherCertificatesService);
+    service = module.get<TeacherCertificatesService>(
+      TeacherCertificatesService,
+    );
   });
 
   it('should be defined', () => {

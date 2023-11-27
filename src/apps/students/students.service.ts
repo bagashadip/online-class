@@ -9,7 +9,7 @@ import { DataTableDto } from '@/utils/datatable/datatable.dto';
 export class StudentsService {
   constructor(
     private prisma: PrismaService,
-    private dataTable: DataTableService
+    private dataTable: DataTableService,
   ) {}
 
   findAll(params?: DataTableDto) {
@@ -27,16 +27,13 @@ export class StudentsService {
           'genre',
           'birthDate',
           'identityNumber',
-          'createdAt'
+          'createdAt',
         ],
-        searchableColumn: [
-          'studentName',
-          'studentEmail'
-        ]
+        searchableColumn: ['studentName', 'studentEmail'],
       },
       {
-        ...params
-      }
+        ...params,
+      },
     );
 
     return this.dataTable.execute();
@@ -65,7 +62,7 @@ export class StudentsService {
 
   async create(createStudentDto: CreateStudentDto) {
     const userIsExist = await this.prisma.student.findUnique({
-      where: { userId: createStudentDto.userId }
+      where: { userId: createStudentDto.userId },
     });
 
     if (userIsExist) {
@@ -74,7 +71,7 @@ export class StudentsService {
 
     if (createStudentDto.userId) {
       const user = await this.prisma.user.findFirst({
-        where: { id: createStudentDto.userId }
+        where: { id: createStudentDto.userId },
       });
 
       if (!user) {
@@ -84,39 +81,38 @@ export class StudentsService {
 
     const student = await this.prisma.student.create({
       data: {
-        ...createStudentDto
-      }
+        ...createStudentDto,
+      },
     });
 
     return student;
   }
 
   async update(id: string, updateStudentDto: UpdateStudentDto) {
-    const student = await this.prisma.student.findUnique({ where: { id }});
+    const student = await this.prisma.student.findUnique({ where: { id } });
     if (!student) {
       throw new BadRequestException('Student not found');
     }
-    
+
     return this.prisma.student.update({
       where: {
         id,
       },
       data: {
-        ...updateStudentDto
-      }
-    })
+        ...updateStudentDto,
+      },
+    });
   }
 
   async remove(id: string) {
-    const student = await this.prisma.student.findUnique({ where: { id }});
+    const student = await this.prisma.student.findUnique({ where: { id } });
     if (!student) {
       throw new BadRequestException('Student not found');
     }
     return this.prisma.student.delete({
       where: {
-        id
-      }
+        id,
+      },
     });
   }
-
 }

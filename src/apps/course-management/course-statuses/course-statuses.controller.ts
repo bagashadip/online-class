@@ -81,7 +81,10 @@ export class CourseStatusesController {
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @CheckPermissions([Permissions.UPDATE, 'course-management:statuses'])
   @ApiOkResponse({ type: CourseStatusEntity })
-  update(@Param('id') id: string, @Body() updateCourseStatusDto: UpdateCourseStatusDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateCourseStatusDto: UpdateCourseStatusDto,
+  ) {
     return this.courseStatusesService.update(id, updateCourseStatusDto);
   }
 

@@ -40,16 +40,14 @@ export const APPLICATIONS: Application[] = [
           Permissions.READ,
           Permissions.UPDATE,
           Permissions.DELETE,
-        ]
+        ],
       },
       {
         id: 'list',
         name: 'List',
-        ability: [
-          Permissions.READ,
-        ]
-      }
-    ]
+        ability: [Permissions.READ],
+      },
+    ],
   },
   {
     id: 'user-management',
@@ -104,8 +102,8 @@ export const APPLICATIONS: Application[] = [
           Permissions.DELETE,
           Permissions.RESET_PASSWORD,
         ],
-      }
-    ]
+      },
+    ],
   },
   {
     id: 'course-management',
@@ -119,7 +117,7 @@ export const APPLICATIONS: Application[] = [
           Permissions.CREATE,
           Permissions.READ,
           Permissions.UPDATE,
-          Permissions.DELETE
+          Permissions.DELETE,
         ],
       },
       {
@@ -129,7 +127,7 @@ export const APPLICATIONS: Application[] = [
           Permissions.CREATE,
           Permissions.READ,
           Permissions.UPDATE,
-          Permissions.DELETE
+          Permissions.DELETE,
         ],
       },
       {
@@ -139,10 +137,10 @@ export const APPLICATIONS: Application[] = [
           Permissions.CREATE,
           Permissions.READ,
           Permissions.UPDATE,
-          Permissions.DELETE
+          Permissions.DELETE,
         ],
-      }
-    ]
+      },
+    ],
   },
   {
     id: 'courses',
@@ -157,9 +155,9 @@ export const APPLICATIONS: Application[] = [
           Permissions.READ,
           Permissions.UPDATE,
           Permissions.DELETE,
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   },
   {
     id: 'documentations',
@@ -174,9 +172,9 @@ export const APPLICATIONS: Application[] = [
           Permissions.READ,
           Permissions.UPDATE,
           Permissions.DELETE,
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   },
   {
     id: 'course-students',
@@ -191,9 +189,9 @@ export const APPLICATIONS: Application[] = [
           Permissions.READ,
           Permissions.UPDATE,
           Permissions.DELETE,
-        ]
-      }
-    ]
+        ],
+      },
+    ],
   },
   {
     id: 'documentation-management',
@@ -207,10 +205,10 @@ export const APPLICATIONS: Application[] = [
           Permissions.CREATE,
           Permissions.READ,
           Permissions.UPDATE,
-          Permissions.DELETE
+          Permissions.DELETE,
         ],
       },
-    ]
+    ],
   },
   {
     id: 'students',
@@ -224,10 +222,10 @@ export const APPLICATIONS: Application[] = [
           Permissions.CREATE,
           Permissions.READ,
           Permissions.UPDATE,
-          Permissions.DELETE
+          Permissions.DELETE,
         ],
       },
-    ]
+    ],
   },
   {
     id: 'file-upload',
@@ -237,11 +235,9 @@ export const APPLICATIONS: Application[] = [
       {
         id: 'file-upload',
         name: 'File Upload',
-        ability: [
-          Permissions.CREATE
-        ],
+        ability: [Permissions.CREATE],
       },
-    ]
+    ],
   },
   {
     id: 's3',
@@ -251,17 +247,13 @@ export const APPLICATIONS: Application[] = [
       {
         id: 'file-upload',
         name: 'File Upload',
-        ability: [
-          Permissions.CREATE
-        ],
+        ability: [Permissions.CREATE],
       },
       {
         id: 'download-file',
         name: 'File Upload',
-        ability: [
-          Permissions.READ
-        ],
+        ability: [Permissions.READ],
       },
-    ]
+    ],
   },
 ];
