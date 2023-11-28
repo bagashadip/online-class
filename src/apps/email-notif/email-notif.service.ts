@@ -36,7 +36,7 @@ export class EmailNotifService {
     const url = `${process.env.PORTAL_URL}/activation-account?token=${token}`;
 
     const email = user.email;
-    const subject = 'Aktivasi Akun Kelas Bersama by Jakarta Smart City';
+    const subject = 'Aktivasi Akun Kelas Warga';
     const templateName = 'student-register-activation';
     const params = {
       student_name: user.name,

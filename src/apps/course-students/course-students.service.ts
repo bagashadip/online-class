@@ -667,7 +667,7 @@ export class CourseStudentsService {
       x:
         (width -
           circularStdBookFont.widthOfTextAtSize(
-            'program Kelas Warga Jakarta Smart City, dengan pemateri dari',
+            'program Kelas Warga, dengan pemateri dari',
             14,
           )) /
         2,
@@ -678,15 +678,15 @@ export class CourseStudentsService {
       rotate: degrees(0),
     });
 
-    // custom font for Kelas Bersama Jakarta Smart City
+    // custom font for Kelas Bersama
     const textXkBJsc =
       (width -
         circularStdBookFont.widthOfTextAtSize(
-          'program Kelas Warga Jakarta Smart City, dengan pemateri dari',
+          'program Kelas Warga, dengan pemateri dari',
           14,
         )) /
       2;
-    page.drawText('Kelas Warga Jakarta Smart City', {
+    page.drawText('Kelas Warga', {
       x: textXkBJsc + circularStdBookFont.widthOfTextAtSize('program ', 14),
       y: height - 200 - 14,
       size: 14,
@@ -699,7 +699,7 @@ export class CourseStudentsService {
     const textXDet =
       (width -
         circularStdBookFont.widthOfTextAtSize(
-          'program Kelas Warga Jakarta Smart City, dengan pemateri dari',
+          'program Kelas Warga, dengan pemateri dari',
           14,
         )) /
       2;
@@ -707,7 +707,7 @@ export class CourseStudentsService {
       x:
         textXDet +
         circularStdBookFont.widthOfTextAtSize(
-          'program Kelas Warga Jakarta Smart City',
+          'program Kelas Warga',
           14,
         ),
       y: height - 200 - 14,
