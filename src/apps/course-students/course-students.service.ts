@@ -141,7 +141,7 @@ export class CourseStudentsService {
       },
     });
 
-    if (studentTotal >= course.place.capacity) {
+    if (studentTotal >= course.capacity) {
       throw new BadRequestException('Class capacity is full.');
     }
 
