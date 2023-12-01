@@ -289,7 +289,7 @@ export class AuthService {
       const token = jwt.sign(
         { userId: user.id, email: user.email },
         secretKey,
-        { expiresIn: '5m' },
+        { expiresIn: '30m' },
       );
       const url = `${process.env.PORTAL_URL}/activation-account?token=${token}`;
 
