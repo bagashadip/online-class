@@ -358,7 +358,7 @@ export class DataTableService {
           filterArrQuery.push(
             `(SELECT MIN((TO_TIMESTAMP(${column}, 'YYYY-MM-DD"T"HH24:MI:SS.USSTZD') + interval '7 hours')::DATE AT TIME ZONE 'Asia/Jakarta') FROM unnest(${this.parseColumn(
               column,
-            )}) AS ${column}) ${operator[op]} '${value}'::DATE`,
+            )}) AS ${column}) ${operator[op]} '${value}'::DATE + interval '1 day'`,
           );
           continue;
         } else if (['adb'].includes(op) && typeof value === 'string') {
