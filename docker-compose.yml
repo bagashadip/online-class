@@ -4,9 +4,9 @@ services:
   mysql:
     image: mysql:5.7
     environment:
-      MYSQL_ROOT_PASSWORD: 'p@55w0rd'
+      MYSQL_ROOT_PASSWORD: 'admin123'
       MYSQL_USER: 'local-mysql'
-      MYSQL_PASSWORD: 'p@55w0rd'
+      MYSQL_PASSWORD: 'admin123'
       MYSQL_DATABASE: 'app'
       MYSQL_TCP_PORT: 3306
     ports:
