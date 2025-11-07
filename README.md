@@ -165,11 +165,3 @@ npx prisma generate
 
 ---
 
-If you'd like, I can also:
-
-- Add a `.env.example` file with common env names (no secrets),
-- Add a short `CONTRIBUTING.md` with expected local dev workflow, or
-- Create a Git pre-commit hook that runs lint/format.
-
-Tell me which of those you'd like next.
-
